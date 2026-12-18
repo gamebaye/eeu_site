@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MapPicker } from './MapPicker';
 
 export function SiteFormSection({
@@ -16,10 +16,17 @@ export function SiteFormSection({
 }) {
   const [mapOpen, setMapOpen] = useState(false);
   const [mapTarget, setMapTarget] = useState('center');
+  const mapWrapRef = useRef(null);
 
   function openMapFor(targetKey) {
     setMapTarget(targetKey);
     setMapOpen(true);
+    requestAnimationFrame(() => {
+      mapWrapRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    });
   }
 
   return (
@@ -36,28 +43,11 @@ export function SiteFormSection({
           </div>
         </div>
         <div className="card-badges">
-          <button
-            type="button"
-            className="btn secondary sm"
-            onClick={() => setMapOpen((prev) => !prev)}
-          >
-            {mapOpen ? 'Hide Map' : 'Select on Map'}
-          </button>
           {form.urban === 'yes' && (
             <span className="chip urban">Urban Override</span>
           )}
         </div>
       </div>
-
-      {mapOpen && (
-        <MapPicker
-          form={form}
-          activeTarget={mapTarget}
-          onChangeTarget={setMapTarget}
-          onSelectLocation={onMapSelect}
-          onClose={() => setMapOpen(false)}
-        />
-      )}
 
       <div className="grid three">
         <div className="field">
@@ -136,21 +126,20 @@ export function SiteFormSection({
           <label>
             Capture Regional Office GPS (when physically at office)
           </label>
-          <div className="gpsrow">
+          <div className="gpsrow" style={{ flexWrap: 'wrap' }}>
             <button
-              className="btn secondary"
+              className="btn secondary sm"
               type="button"
-              style={{ flex: 1 }}
               onClick={() => onGpsCapture('olat', 'olon')}
             >
-              Get GPS
+              Get Current GPS
             </button>
             <button
-              className="btn ghost"
+              className="btn ghost sm"
               type="button"
               onClick={() => openMapFor('office')}
             >
-              Map
+              Select on Map
             </button>
           </div>
         </div>
@@ -195,31 +184,15 @@ export function SiteFormSection({
         <div className="grid">
           <div className="field">
             <label htmlFor="clat">Center latitude</label>
-            <div className="gpsrow">
-              <input
-                id="clat"
-                type="number"
-                step="any"
-                value={form.clat}
-                onChange={(e) => onFieldChange('clat', e.target.value)}
-                onBlur={onCenterCoordsBlur}
-                placeholder="Latitude"
-              />
-              <button
-                className="btn secondary"
-                type="button"
-                onClick={() => onGpsCapture('clat', 'clon')}
-              >
-                Get GPS
-              </button>
-              <button
-                className="btn ghost"
-                type="button"
-                onClick={() => openMapFor('center')}
-              >
-                Map
-              </button>
-            </div>
+            <input
+              id="clat"
+              type="number"
+              step="any"
+              value={form.clat}
+              onChange={(e) => onFieldChange('clat', e.target.value)}
+              onBlur={onCenterCoordsBlur}
+              placeholder="Latitude"
+            />
           </div>
           <div className="field">
             <label htmlFor="clon">Center longitude</label>
@@ -234,7 +207,28 @@ export function SiteFormSection({
             />
           </div>
         </div>
+
         <div className="actions">
+          <button
+            className="btn secondary"
+            type="button"
+            onClick={() => onGpsCapture('clat', 'clon')}
+          >
+            Get Current GPS
+          </button>
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => {
+              if (mapOpen && mapTarget === 'center') {
+                setMapOpen(false);
+              } else {
+                openMapFor('center');
+              }
+            }}
+          >
+            {mapOpen && mapTarget === 'center' ? 'Hide Map' : 'Select on Map'}
+          </button>
           <button
             className="btn green"
             type="button"
@@ -242,9 +236,21 @@ export function SiteFormSection({
           >
             Get current temperature &amp; humidity from site GPS
           </button>
-          <span id="weatherStatus" className="small">
-            {weatherStatus}
-          </span>
+        </div>
+        <div id="weatherStatus" className="small" style={{ marginTop: '6px' }}>
+          {weatherStatus}
+        </div>
+
+        <div ref={mapWrapRef} style={{ marginTop: mapOpen ? '14px' : 0 }}>
+          {mapOpen && (
+            <MapPicker
+              form={form}
+              activeTarget={mapTarget}
+              onChangeTarget={setMapTarget}
+              onSelectLocation={onMapSelect}
+              onClose={() => setMapOpen(false)}
+            />
+          )}
         </div>
       </div>
 
@@ -253,30 +259,15 @@ export function SiteFormSection({
         <div className="grid">
           <div className="field">
             <label htmlFor="tlat">MV tapping point latitude</label>
-            <div className="gpsrow">
-              <input
-                id="tlat"
-                type="number"
-                step="any"
-                value={form.tlat}
-                onChange={(e) => onFieldChange('tlat', e.target.value)}
-                onBlur={onLineCoordsBlur}
-              />
-              <button
-                className="btn secondary"
-                type="button"
-                onClick={() => onGpsCapture('tlat', 'tlon')}
-              >
-                Get GPS
-              </button>
-              <button
-                className="btn ghost"
-                type="button"
-                onClick={() => openMapFor('tapping')}
-              >
-                Map
-              </button>
-            </div>
+            <input
+              id="tlat"
+              type="number"
+              step="any"
+              value={form.tlat}
+              onChange={(e) => onFieldChange('tlat', e.target.value)}
+              onBlur={onLineCoordsBlur}
+              placeholder="Latitude"
+            />
           </div>
           <div className="field">
             <label htmlFor="tlon">MV tapping point longitude</label>
@@ -287,34 +278,39 @@ export function SiteFormSection({
               value={form.tlon}
               onChange={(e) => onFieldChange('tlon', e.target.value)}
               onBlur={onLineCoordsBlur}
+              placeholder="Longitude"
             />
           </div>
+        </div>
+        <div className="actions" style={{ marginTop: '8px', marginBottom: '12px' }}>
+          <button
+            className="btn secondary sm"
+            type="button"
+            onClick={() => onGpsCapture('tlat', 'tlon')}
+          >
+            Get Current GPS (Tapping)
+          </button>
+          <button
+            className="btn ghost sm"
+            type="button"
+            onClick={() => openMapFor('tapping')}
+          >
+            Select on Map
+          </button>
+        </div>
+
+        <div className="grid">
           <div className="field">
             <label htmlFor="dlat">MV dead-end latitude</label>
-            <div className="gpsrow">
-              <input
-                id="dlat"
-                type="number"
-                step="any"
-                value={form.dlat}
-                onChange={(e) => onFieldChange('dlat', e.target.value)}
-                onBlur={onLineCoordsBlur}
-              />
-              <button
-                className="btn secondary"
-                type="button"
-                onClick={() => onGpsCapture('dlat', 'dlon')}
-              >
-                Get GPS
-              </button>
-              <button
-                className="btn ghost"
-                type="button"
-                onClick={() => openMapFor('deadend')}
-              >
-                Map
-              </button>
-            </div>
+            <input
+              id="dlat"
+              type="number"
+              step="any"
+              value={form.dlat}
+              onChange={(e) => onFieldChange('dlat', e.target.value)}
+              onBlur={onLineCoordsBlur}
+              placeholder="Latitude"
+            />
           </div>
           <div className="field">
             <label htmlFor="dlon">MV dead-end longitude</label>
@@ -325,8 +321,25 @@ export function SiteFormSection({
               value={form.dlon}
               onChange={(e) => onFieldChange('dlon', e.target.value)}
               onBlur={onLineCoordsBlur}
+              placeholder="Longitude"
             />
           </div>
+        </div>
+        <div className="actions" style={{ marginTop: '8px' }}>
+          <button
+            className="btn secondary sm"
+            type="button"
+            onClick={() => onGpsCapture('dlat', 'dlon')}
+          >
+            Get Current GPS (Dead-End)
+          </button>
+          <button
+            className="btn ghost sm"
+            type="button"
+            onClick={() => openMapFor('deadend')}
+          >
+            Select on Map
+          </button>
         </div>
 
         <div className="actions">
