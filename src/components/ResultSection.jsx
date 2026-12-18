@@ -18,6 +18,8 @@ export function ResultSection({
   summary,
   signOff,
   onSignOffChange,
+  onAddSignOffRow,
+  onRemoveSignOffRow,
   onPrint,
   onDownloadJson,
   onDownloadCsv,
@@ -123,60 +125,99 @@ export function ResultSection({
           </div>
 
           <div className="signoff-groups">
-            {SIGN_OFF_GROUPS.map((group) => (
-              <div key={group.key} className="subpanel signoff-card">
-                <h4 className="signoff-title">{group.title}</h4>
-                <div className="signoff-rows">
-                  {(signOff?.[group.key] || []).map((entry, idx) => (
-                    <div key={idx} className="signoff-row">
-                      <span className="signoff-index">{idx + 1}.</span>
-                      <div className="field">
-                        <label
-                          htmlFor={`${group.key}-name-${idx}`}
-                          className="sr-only"
-                        >
-                          {group.title} {idx + 1} Name
-                        </label>
-                        <input
-                          id={`${group.key}-name-${idx}`}
-                          value={entry.name}
-                          onChange={(e) =>
-                            onSignOffChange(
-                              group.key,
-                              idx,
-                              'name',
-                              e.target.value
-                            )
-                          }
-                          placeholder="Name (optional)"
-                        />
+            {SIGN_OFF_GROUPS.map((group) => {
+              const entries = signOff?.[group.key] || [];
+              return (
+                <div key={group.key} className="subpanel signoff-card">
+                  <div className="signoff-card-header">
+                    <h4 className="signoff-title">{group.title}</h4>
+                    <button
+                      type="button"
+                      className="btn ghost sm signoff-add-btn"
+                      onClick={() => onAddSignOffRow(group.key)}
+                    >
+                      + Add
+                    </button>
+                  </div>
+
+                  <div className="signoff-col-headers" aria-hidden="true">
+                    <span />
+                    <span>Name</span>
+                    <span>Role</span>
+                    <span>Sign</span>
+                    <span />
+                  </div>
+
+                  <div className="signoff-rows">
+                    {entries.map((entry, idx) => (
+                      <div key={idx} className="signoff-row">
+                        <span className="signoff-index">{idx + 1}.</span>
+                        <div className="field">
+                          <label
+                            htmlFor={`${group.key}-name-${idx}`}
+                            className="signoff-field-label"
+                          >
+                            Name
+                          </label>
+                          <input
+                            id={`${group.key}-name-${idx}`}
+                            value={entry.name}
+                            onChange={(e) =>
+                              onSignOffChange(
+                                group.key,
+                                idx,
+                                'name',
+                                e.target.value
+                              )
+                            }
+                          />
+                        </div>
+                        <div className="field">
+                          <label
+                            htmlFor={`${group.key}-role-${idx}`}
+                            className="signoff-field-label"
+                          >
+                            Role
+                          </label>
+                          <input
+                            id={`${group.key}-role-${idx}`}
+                            value={entry.role}
+                            onChange={(e) =>
+                              onSignOffChange(
+                                group.key,
+                                idx,
+                                'role',
+                                e.target.value
+                              )
+                            }
+                          />
+                        </div>
+                        <div className="field">
+                          <span className="signoff-field-label">Sign</span>
+                          <div
+                            className="signoff-sign-field"
+                            aria-label={`${group.title} ${idx + 1} Signature space`}
+                          />
+                        </div>
+                        {entries.length > 1 ? (
+                          <button
+                            type="button"
+                            className="btn ghost sm signoff-remove-btn"
+                            title="Remove row"
+                            aria-label={`Remove ${group.title} row ${idx + 1}`}
+                            onClick={() => onRemoveSignOffRow(group.key, idx)}
+                          >
+                            ×
+                          </button>
+                        ) : (
+                          <span className="signoff-remove-spacer" />
+                        )}
                       </div>
-                      <div className="field">
-                        <label
-                          htmlFor={`${group.key}-id-${idx}`}
-                          className="sr-only"
-                        >
-                          {group.title} {idx + 1} ID
-                        </label>
-                        <input
-                          id={`${group.key}-id-${idx}`}
-                          value={entry.id}
-                          onChange={(e) =>
-                            onSignOffChange(
-                              group.key,
-                              idx,
-                              'id',
-                              e.target.value
-                            )
-                          }
-                          placeholder="ID (optional)"
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

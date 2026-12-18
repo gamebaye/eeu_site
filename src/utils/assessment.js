@@ -29,11 +29,7 @@ export const INITIAL_STATUS = {
 };
 
 export function createSignOffSlots() {
-  return [
-    { name: '', id: '' },
-    { name: '', id: '' },
-    { name: '', id: '' },
-  ];
+  return [{ name: '', role: '' }];
 }
 
 export function createInitialFormState() {

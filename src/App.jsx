@@ -120,6 +120,29 @@ export default function App() {
     }));
   }
 
+  function handleAddSignOffRow(group) {
+    setForm((prev) => ({
+      ...prev,
+      signOff: {
+        ...prev.signOff,
+        [group]: [...prev.signOff[group], { name: '', role: '' }],
+      },
+    }));
+  }
+
+  function handleRemoveSignOffRow(group, index) {
+    setForm((prev) => ({
+      ...prev,
+      signOff: {
+        ...prev.signOff,
+        [group]:
+          prev.signOff[group].length > 1
+            ? prev.signOff[group].filter((_, idx) => idx !== index)
+            : prev.signOff[group],
+      },
+    }));
+  }
+
   function calcGpsStraightLine(currentForm) {
     const a = parseFinite(currentForm.tlat);
     const b = parseFinite(currentForm.tlon);
@@ -666,6 +689,8 @@ export default function App() {
                 summary={summary}
                 signOff={form.signOff}
                 onSignOffChange={handleSignOffChange}
+                onAddSignOffRow={handleAddSignOffRow}
+                onRemoveSignOffRow={handleRemoveSignOffRow}
                 onPrint={() => window.print()}
                 onDownloadJson={handleDownloadJson}
                 onDownloadCsv={handleDownloadCsv}

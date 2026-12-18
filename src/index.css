@@ -956,11 +956,29 @@ th {
   margin-top: 0;
 }
 
+.signoff-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
 .signoff-title {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 13.5px;
   font-weight: 750;
   color: var(--eeu-green-dark);
+}
+
+.signoff-col-headers {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1fr) 28px;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4px;
 }
 
 .signoff-rows {
@@ -971,9 +989,19 @@ th {
 
 .signoff-row {
   display: grid;
-  grid-template-columns: 20px minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1fr) 28px;
   gap: 8px;
   align-items: center;
+}
+
+.signoff-remove-btn {
+  width: 28px;
+  padding: 6px 0;
+  line-height: 1;
+}
+
+.signoff-remove-spacer {
+  width: 28px;
 }
 
 .signoff-index {
@@ -981,6 +1009,20 @@ th {
   font-weight: 700;
   color: var(--muted);
   text-align: right;
+}
+
+.signoff-field-label {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.signoff-sign-field {
+  height: 39px;
+  border-bottom: 1.5px solid #8fa794;
+  background: transparent;
 }
 
 /* Rail Summary */
@@ -1290,11 +1332,22 @@ th {
   .grid.three {
     grid-template-columns: 1fr;
   }
-  .signoff-row {
-    grid-template-columns: 20px minmax(0, 1fr);
+  .signoff-col-headers {
+    display: none;
   }
-  .signoff-row .field:last-child {
+  .signoff-field-label {
+    display: block;
+  }
+  .signoff-row {
+    grid-template-columns: 20px minmax(0, 1fr) 28px;
+  }
+  .signoff-row .field {
     grid-column: 2;
+  }
+  .signoff-remove-btn,
+  .signoff-remove-spacer {
+    grid-column: 3;
+    grid-row: 1;
   }
   .score-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1321,6 +1374,9 @@ th {
   .mobile-nav,
   .workspace-rail,
   .map-picker-panel,
+  .signoff-add-btn,
+  .signoff-remove-btn,
+  .signoff-remove-spacer,
   .actions,
   .btn {
     display: none !important;
