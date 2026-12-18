@@ -93,6 +93,15 @@ export function Sidebar({ summary, hasSiteCoords }) {
         <div>
           <strong>Prepared by:</strong> Eng. Gemechu Bayissa Benti (MBA, BSc)
         </div>
+        <div style={{ marginTop: '3px' }}>
+          Email:{' '}
+          <a
+            href="mailto:agemeppm@gmail.com"
+            style={{ color: 'var(--eeu-green-dark)', textDecoration: 'none' }}
+          >
+            agemeppm@gmail.com
+          </a>
+        </div>
         <div style={{ marginTop: '4px' }}>
           Flat Rate Price Manual, Sec. 13 (pp. 49–53)
         </div>

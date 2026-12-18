@@ -650,6 +650,15 @@ export default function App() {
               <b>Prepared by:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
             </p>
             <p>
+              <b>Email:</b>{' '}
+              <a
+                href="mailto:agemeppm@gmail.com"
+                style={{ color: 'var(--eeu-green-dark)' }}
+              >
+                agemeppm@gmail.com
+              </a>
+            </p>
+            <p>
               <b>References:</b> Revised Flat Rate Price Manual for Outsourcing
               Distribution Line Construction and Maintenance Services, Section
               13 (Pages 49–53). Online services for weather, elevation, and
