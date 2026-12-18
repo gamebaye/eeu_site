@@ -73,7 +73,7 @@ export function Sidebar({ summary, hasSiteCoords }) {
       </nav>
 
       <div className="sidebar-section-label" style={{ marginTop: '16px' }}>
-        Output &amp; Compliance
+        Output
       </div>
       <nav className="sidebar-nav">
         <a href="#result" className="nav-item">
@@ -85,12 +85,6 @@ export function Sidebar({ summary, hasSiteCoords }) {
             className={`nav-badge ${summary.category ? 'scored' : ''}`}
           >
             {summary.category ?? 'Pending'}
-          </span>
-        </a>
-        <a href="#account-approval" className="nav-item">
-          <span className="nav-item-label">
-            <span className="nav-step-dot">ID</span>
-            <span>Account Approval</span>
           </span>
         </a>
       </nav>

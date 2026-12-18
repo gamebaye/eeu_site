@@ -4,7 +4,6 @@ import { Topbar } from './components/Topbar';
 import { KpiStrip } from './components/KpiStrip';
 import { LiveSummaryRail } from './components/LiveSummaryRail';
 import { EeuLogo } from './components/EeuLogo';
-import { AccountApprovalSection } from './components/AccountApprovalSection';
 import { SiteFormSection } from './components/SiteFormSection';
 import { RoadFormSection } from './components/RoadFormSection';
 import { TerrainFormSection } from './components/TerrainFormSection';
@@ -439,8 +438,6 @@ export default function App() {
                 the applicable revision and obtain authorized review before
                 using a result for contract/payment decisions.
               </div>
-
-              <AccountApprovalSection />
 
               <SiteFormSection
                 form={form}
