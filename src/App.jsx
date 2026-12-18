@@ -1,0 +1,489 @@
+import { useMemo, useRef, useState } from 'react';
+import { Header } from './components/Header';
+import { AccountApprovalSection } from './components/AccountApprovalSection';
+import { SiteFormSection } from './components/SiteFormSection';
+import { RoadFormSection } from './components/RoadFormSection';
+import { TerrainFormSection } from './components/TerrainFormSection';
+import { ClimateFormSection } from './components/ClimateFormSection';
+import { LaborFormSection } from './components/LaborFormSection';
+import { RemotenessFormSection } from './components/RemotenessFormSection';
+import { ResultSection } from './components/ResultSection';
+import {
+  INITIAL_STATUS,
+  buildCsvContent,
+  buildPayload,
+  calculateThiValue,
+  computeAssessmentSummary,
+  createInitialFormState,
+  haversineMeters,
+  parseFinite,
+  triggerDownload,
+} from './utils/assessment';
+
+export default function App() {
+  const [form, setForm] = useState(() => createInitialFormState());
+  const [segmentData, setSegmentData] = useState([]);
+  const [gpsDistanceText, setGpsDistanceText] = useState('');
+  const [elevStatus, setElevStatus] = useState(INITIAL_STATUS.elev);
+  const [weatherStatus, setWeatherStatus] = useState(INITIAL_STATUS.weather);
+  const [routeStatus, setRouteStatus] = useState(INITIAL_STATUS.route);
+
+  const distanceAutoRef = useRef(true);
+  const lastWeatherKeyRef = useRef('');
+  const lastLineKeyRef = useRef('');
+
+  const summary = useMemo(() => computeAssessmentSummary(form), [form]);
+
+  function handleFieldChange(field, value) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function calcGpsStraightLine(currentForm) {
+    const a = parseFinite(currentForm.tlat);
+    const b = parseFinite(currentForm.tlon);
+    const c = parseFinite(currentForm.dlat);
+    const d = parseFinite(currentForm.dlon);
+    if ([a, b, c, d].some((x) => x === null)) {
+      return null;
+    }
+    const dist = haversineMeters(a, b, c, d);
+    setGpsDistanceText(
+      `Automatic endpoint GPS distance: ${dist.toFixed(1)} m (straight-line preliminary estimate).`
+    );
+    return dist;
+  }
+
+  async function getElevations(currentForm = form) {
+    const a = parseFinite(currentForm.tlat);
+    const b = parseFinite(currentForm.tlon);
+    const c = parseFinite(currentForm.dlat);
+    const d = parseFinite(currentForm.dlon);
+    if ([a, b, c, d].some((x) => x === null)) {
+      alert('Enter tapping and dead-end GPS coordinates first.');
+      return;
+    }
+
+    const dist = calcGpsStraightLine(currentForm);
+    if (!dist || dist <= 0) {
+      alert('Tapping point and dead-end coordinates must be different.');
+      return;
+    }
+
+    const step = 100;
+    const distances = [];
+    for (let x = 0; x < dist; x += step) {
+      distances.push(x);
+    }
+    distances.push(dist);
+
+    const lats = distances.map((x) => a + (c - a) * (x / dist));
+    const lons = distances.map((x) => b + (d - b) * (x / dist));
+
+    setElevStatus(
+      `Retrieving elevations for ${distances.length} points (${distances.length - 1} segments of 100 m)…`
+    );
+
+    try {
+      const url = `https://api.open-meteo.com/v1/elevation?latitude=${lats.join(',')}&longitude=${lons.join(',')}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Elevation service response ${res.status}`);
+      const json = await res.json();
+      if (!json.elevation || json.elevation.length < distances.length) {
+        throw new Error('Incomplete elevation data returned');
+      }
+
+      const elevs = json.elevation;
+      const nextSegments = [];
+      for (let i = 0; i < distances.length - 1; i++) {
+        const segLen = distances[i + 1] - distances[i];
+        const delta = Math.abs(elevs[i + 1] - elevs[i]);
+        const segSlope = segLen > 0 ? (delta / segLen) * 100 : 0;
+        nextSegments.push({
+          index: i + 1,
+          from: distances[i],
+          to: distances[i + 1],
+          e1: elevs[i],
+          e2: elevs[i + 1],
+          delta,
+          slope: segSlope,
+        });
+      }
+
+      const avgDelta =
+        nextSegments.reduce((acc, s) => acc + s.delta, 0) / nextSegments.length;
+      const avgSlope =
+        nextSegments.reduce((acc, s) => acc + s.slope, 0) / nextSegments.length;
+
+      setSegmentData(nextSegments);
+      setForm((prev) => {
+        const shouldAutoDist =
+          parseFinite(prev.distance) === null || distanceAutoRef.current;
+        if (shouldAutoDist) {
+          distanceAutoRef.current = true;
+        }
+        return {
+          ...prev,
+          telev: String(elevs[0]),
+          delev: String(elevs[elevs.length - 1]),
+          distance: shouldAutoDist ? dist.toFixed(1) : prev.distance,
+          diff: avgDelta.toFixed(2),
+          slope: avgSlope.toFixed(2),
+        };
+      });
+
+      setElevStatus(
+        `Loaded ${nextSegments.length} segment(s) (~100 m intervals). Avg |ΔE| = ${avgDelta.toFixed(2)} m, Avg slope = ${avgSlope.toFixed(2)}%. Verify with survey data.`
+      );
+    } catch (err) {
+      setElevStatus('Elevation lookup failed. Enter surveyed elevations manually.');
+      alert(err.message);
+    }
+  }
+
+  function autoTopography(
+    fetchElevation = false,
+    currentForm = form,
+    currentSegments = segmentData
+  ) {
+    const dist = calcGpsStraightLine(currentForm);
+    let nextForm = { ...currentForm };
+
+    if (
+      dist !== null &&
+      (parseFinite(nextForm.distance) === null || distanceAutoRef.current)
+    ) {
+      nextForm.distance = dist.toFixed(1);
+      distanceAutoRef.current = true;
+    }
+
+    const e1 = parseFinite(nextForm.telev);
+    const e2 = parseFinite(nextForm.delev);
+    const route = parseFinite(nextForm.distance);
+
+    if (
+      !currentSegments.length &&
+      e1 !== null &&
+      e2 !== null &&
+      route !== null &&
+      route > 0
+    ) {
+      const delta = Math.abs(e2 - e1);
+      nextForm.diff = delta.toFixed(2);
+      nextForm.slope = ((delta / route) * 100).toFixed(2);
+    }
+
+    setForm(nextForm);
+
+    if (
+      fetchElevation &&
+      parseFinite(nextForm.tlat) !== null &&
+      parseFinite(nextForm.tlon) !== null &&
+      parseFinite(nextForm.dlat) !== null &&
+      parseFinite(nextForm.dlon) !== null
+    ) {
+      getElevations(nextForm);
+    }
+  }
+
+  async function getWeather(currentForm = form) {
+    const lat = parseFinite(currentForm.clat);
+    const lon = parseFinite(currentForm.clon);
+    if (lat === null || lon === null) {
+      alert('Enter or capture the center-of-site GPS coordinates first.');
+      return;
+    }
+
+    setWeatherStatus('Retrieving current weather at site GPS…');
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Weather service response ${res.status}`);
+      const json = await res.json();
+      if (!json.current) throw new Error('No current weather data returned');
+
+      const t = json.current.temperature_2m;
+      const rh = json.current.relative_humidity_2m;
+      const thi = calculateThiValue(t, rh);
+
+      setForm((prev) => ({
+        ...prev,
+        temp: String(t),
+        rh: String(rh),
+        thi: thi.toFixed(2),
+      }));
+      setWeatherStatus(
+        `Weather estimate ${json.current.time}; source Open-Meteo. Grid estimate, not a local instrument measurement.`
+      );
+    } catch (err) {
+      setWeatherStatus(
+        'Automatic weather lookup failed. Enter approved station or measured values manually.'
+      );
+      alert(err.message);
+    }
+  }
+
+  async function getRoadDistance(currentForm = form) {
+    const a = parseFinite(currentForm.olat);
+    const b = parseFinite(currentForm.olon);
+    const c = parseFinite(currentForm.clat);
+    const d = parseFinite(currentForm.clon);
+    if ([a, b, c, d].some((x) => x === null)) {
+      alert('Enter the EEU Regional Office GPS and site center GPS coordinates first.');
+      return;
+    }
+
+    setRouteStatus('Finding practical road route…');
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${b},${a};${d},${c}?overview=false`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Routing service response ${res.status}`);
+      const json = await res.json();
+      if (json.code !== 'Ok' || !json.routes?.length) {
+        throw new Error('No drivable route returned');
+      }
+
+      const km = json.routes[0].distance / 1000;
+      setForm((prev) => ({ ...prev, officeKm: km.toFixed(1) }));
+      setRouteStatus(
+        `Road route distance: ${km.toFixed(1)} km (OpenStreetMap/OSRM; verify actual practical travel route).`
+      );
+    } catch (err) {
+      setRouteStatus(
+        'Automatic routing unavailable. Enter verified practical road distance manually; do not use straight-line distance.'
+      );
+      alert(err.message);
+    }
+  }
+
+  function handleGpsCapture(latId, lonId) {
+    if (!navigator.geolocation) {
+      alert('GPS is not supported by this browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const latVal = pos.coords.latitude.toFixed(7);
+        const lonVal = pos.coords.longitude.toFixed(7);
+        const nextForm = { ...form, [latId]: latVal, [lonId]: lonVal };
+        setForm(nextForm);
+
+        if (latId === 'clat') {
+          lastWeatherKeyRef.current = `${latVal},${lonVal}`;
+          getWeather(nextForm);
+          if (
+            parseFinite(nextForm.olat) !== null &&
+            parseFinite(nextForm.olon) !== null
+          ) {
+            getRoadDistance(nextForm);
+          }
+        }
+        if (latId === 'tlat' || latId === 'dlat') {
+          lastLineKeyRef.current = `${nextForm.tlat},${nextForm.tlon},${nextForm.dlat},${nextForm.dlon}`;
+          autoTopography(true, nextForm, segmentData);
+        }
+      },
+      (err) => alert(`Could not get GPS: ${err.message}`),
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  }
+
+  function handleCenterCoordsBlur() {
+    if (parseFinite(form.clat) !== null && parseFinite(form.clon) !== null) {
+      const key = `${form.clat},${form.clon}`;
+      if (key !== lastWeatherKeyRef.current) {
+        lastWeatherKeyRef.current = key;
+        getWeather(form);
+      }
+    }
+  }
+
+  function handleLineCoordsBlur() {
+    const key = `${form.tlat},${form.tlon},${form.dlat},${form.dlon}`;
+    if (key !== lastLineKeyRef.current) {
+      lastLineKeyRef.current = key;
+      autoTopography(true, form, segmentData);
+    }
+  }
+
+  function handleDistanceChange(value) {
+    distanceAutoRef.current = false;
+    setSegmentData([]);
+    const nextForm = { ...form, distance: value };
+    autoTopography(false, nextForm, []);
+  }
+
+  function handleElevationChange(field, value) {
+    setSegmentData([]);
+    const nextForm = { ...form, [field]: value };
+    autoTopography(false, nextForm, []);
+  }
+
+  function handleCalcSlope() {
+    if (segmentData.length) {
+      const avgDelta =
+        segmentData.reduce((acc, s) => acc + s.delta, 0) / segmentData.length;
+      const avgSlope =
+        segmentData.reduce((acc, s) => acc + s.slope, 0) / segmentData.length;
+      setForm((prev) => ({
+        ...prev,
+        diff: avgDelta.toFixed(2),
+        slope: avgSlope.toFixed(2),
+      }));
+      return;
+    }
+
+    const e1 = parseFinite(form.telev);
+    const e2 = parseFinite(form.delev);
+    const dist = parseFinite(form.distance);
+    if (e1 === null || e2 === null || dist === null || dist <= 0) {
+      alert(
+        'Enter both elevations and the actual horizontal MV route distance in metres, or click "Refresh 100 m elevations from GPS".'
+      );
+      return;
+    }
+
+    const delta = Math.abs(e2 - e1);
+    setForm((prev) => ({
+      ...prev,
+      diff: delta.toFixed(2),
+      slope: ((delta / dist) * 100).toFixed(2),
+    }));
+  }
+
+  function handleCalcThi() {
+    const t = parseFinite(form.temp);
+    const rh = parseFinite(form.rh);
+    if (t === null || rh === null || rh < 0 || rh > 100) {
+      alert('Enter temperature and relative humidity from 0 to 100%.');
+      return;
+    }
+    const thi = calculateThiValue(t, rh);
+    setForm((prev) => ({ ...prev, thi: thi.toFixed(2) }));
+  }
+
+  function handleDownloadJson() {
+    const payload = buildPayload(form, segmentData);
+    triggerDownload(
+      JSON.stringify(payload, null, 2),
+      'application/json',
+      'EEU_site_category_assessment.json'
+    );
+  }
+
+  function handleDownloadCsv() {
+    const payload = buildPayload(form, segmentData);
+    triggerDownload(
+      buildCsvContent(payload),
+      'text/csv',
+      'EEU_category_score_summary.csv'
+    );
+  }
+
+  function handleResetForm() {
+    if (window.confirm('Clear all assessment entries?')) {
+      const cleared = createInitialFormState();
+      cleared.date = '';
+      setForm(cleared);
+      setSegmentData([]);
+      setGpsDistanceText('');
+      setElevStatus(INITIAL_STATUS.elev);
+      setWeatherStatus(INITIAL_STATUS.weather);
+      setRouteStatus(INITIAL_STATUS.route);
+      distanceAutoRef.current = true;
+      lastWeatherKeyRef.current = '';
+      lastLineKeyRef.current = '';
+    }
+  }
+
+  return (
+    <>
+      <Header />
+      <main>
+        <AccountApprovalSection />
+
+        <div className="notice">
+          <b>Method note:</b> This tool applies the weights, scoring bands and
+          category thresholds as per approved procedure. It is an assessment
+          aid-not an EEU approval, official certification, or substitute for the
+          currently authorized EEU procedure. Confirm the applicable revision
+          and obtain authorized review before using a result for
+          contract/payment decisions.
+        </div>
+
+        <nav>
+          <a href="#site">1. Site &amp; GPS</a>
+          <a href="#road">2. Road</a>
+          <a href="#terrain">3. Topography</a>
+          <a href="#climate">4. Climate</a>
+          <a href="#labor">5. Labor</a>
+          <a href="#remote">6. Remoteness</a>
+          <a href="#result">Final result</a>
+        </nav>
+
+        <SiteFormSection
+          form={form}
+          onFieldChange={handleFieldChange}
+          onGpsCapture={handleGpsCapture}
+          onGetElevations={() => getElevations(form)}
+          onGetWeather={() => getWeather(form)}
+          onCenterCoordsBlur={handleCenterCoordsBlur}
+          onLineCoordsBlur={handleLineCoordsBlur}
+          onElevationChange={handleElevationChange}
+          elevStatus={elevStatus}
+          weatherStatus={weatherStatus}
+        />
+
+        <RoadFormSection form={form} onFieldChange={handleFieldChange} />
+
+        <TerrainFormSection
+          form={form}
+          segmentData={segmentData}
+          gpsDistanceText={gpsDistanceText}
+          terrainScore={summary.scores.terrain}
+          onFieldChange={handleFieldChange}
+          onDistanceChange={handleDistanceChange}
+          onGetElevations={() => getElevations(form)}
+          onCalcSlope={handleCalcSlope}
+        />
+
+        <ClimateFormSection
+          form={form}
+          onFieldChange={handleFieldChange}
+          onCalcThi={handleCalcThi}
+        />
+
+        <LaborFormSection form={form} onFieldChange={handleFieldChange} />
+
+        <RemotenessFormSection
+          form={form}
+          remoteScore={summary.scores.remote}
+          routeStatus={routeStatus}
+          onFieldChange={handleFieldChange}
+          onGetRoadDistance={() => getRoadDistance(form)}
+        />
+
+        <ResultSection
+          summary={summary}
+          onPrint={() => window.print()}
+          onDownloadJson={handleDownloadJson}
+          onDownloadCsv={handleDownloadCsv}
+          onReset={handleResetForm}
+        />
+      </main>
+
+      <footer>
+        <p>
+          <b>Prepared by:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
+        </p>
+        <p>
+          <b>References:</b> Revised Flat Rate Price Manual for Outsourcing
+          Distribution Line Construction and Maintenance Services, Section 13
+          (Pages 49–53).Online services for weather, elevation, and
+          road-distance calculations may be used to obtain preliminary estimates.
+          However, all estimated data must be verified and validated before
+          final categorization and official approval.
+        </p>
+      </footer>
+    </>
+  );
+}
