@@ -4,11 +4,21 @@ export function Topbar({
   project,
   date,
   urban,
+  auth,
   onPrint,
   onDownloadJson,
   onDownloadCsv,
   onReset,
+  onNavigateAdmin,
+  onLogout,
 }) {
+  const accountLabel =
+    auth?.kind === 'admin'
+      ? `Admin: ${auth.admin?.email}`
+      : auth?.user
+        ? `${auth.user.firstName} ${auth.user.lastName} · ${auth.user.eeuId} (${auth.user.role})`
+        : '';
+
   return (
     <>
       <header className="topbar">
@@ -22,6 +32,7 @@ export function Topbar({
             </h1>
             <div className="topbar-meta">
               <span>{date || 'No date set'}</span>
+              {accountLabel && <span>· {accountLabel}</span>}
               {urban === 'yes' && (
                 <span className="chip urban">
                   Addis Ababa / Sheger Urban Override (Cat. IV)
@@ -43,6 +54,18 @@ export function Topbar({
           </button>
           <button className="btn secondary sm" type="button" onClick={onReset}>
             Clear
+          </button>
+          {auth?.kind === 'admin' && (
+            <button
+              className="btn secondary sm"
+              type="button"
+              onClick={onNavigateAdmin}
+            >
+              Admin Panel
+            </button>
+          )}
+          <button className="btn ghost sm" type="button" onClick={onLogout}>
+            Sign Out
           </button>
         </div>
       </header>

@@ -1,9 +1,12 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { KpiStrip } from './components/KpiStrip';
 import { LiveSummaryRail } from './components/LiveSummaryRail';
 import { EeuLogo } from './components/EeuLogo';
+import { AuthPage } from './components/AuthPage';
+import { PendingApprovalPage } from './components/PendingApprovalPage';
+import { AdminPage } from './components/AdminPage';
 import { SiteFormSection } from './components/SiteFormSection';
 import { RoadFormSection } from './components/RoadFormSection';
 import { TerrainFormSection } from './components/TerrainFormSection';
@@ -11,6 +14,7 @@ import { ClimateFormSection } from './components/ClimateFormSection';
 import { LaborFormSection } from './components/LaborFormSection';
 import { RemotenessFormSection } from './components/RemotenessFormSection';
 import { ResultSection } from './components/ResultSection';
+import { fetchSession, logoutSession } from './utils/api';
 import {
   INITIAL_STATUS,
   buildCsvContent,
@@ -24,6 +28,19 @@ import {
 } from './utils/assessment';
 
 export default function App() {
+  const [route, setRoute] = useState(() =>
+    window.location.pathname.startsWith('/admin') ? '/admin' : '/'
+  );
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
+  const [auth, setAuth] = useState({
+    authenticated: false,
+    kind: null,
+    user: null,
+    admin: null,
+    adminConfigured: true,
+  });
+
   const [form, setForm] = useState(() => createInitialFormState());
   const [segmentData, setSegmentData] = useState([]);
   const [gpsDistanceText, setGpsDistanceText] = useState('');
@@ -34,6 +51,54 @@ export default function App() {
   const distanceAutoRef = useRef(true);
   const lastWeatherKeyRef = useRef('');
   const lastLineKeyRef = useRef('');
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(window.location.pathname.startsWith('/admin') ? '/admin' : '/');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchSession()
+      .then((data) => {
+        if (active) setAuth(data);
+      })
+      .catch((err) => {
+        if (active) setAuthError(err.message);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function navigateTo(nextPath) {
+    const normalized = nextPath.startsWith('/admin') ? '/admin' : '/';
+    if (window.location.pathname !== normalized) {
+      window.history.pushState({}, '', normalized);
+    }
+    setRoute(normalized);
+  }
+
+  async function handleLogout() {
+    try {
+      await logoutSession();
+    } catch {
+      // Clear local session state even if request fails
+    }
+    setAuth((prev) => ({
+      authenticated: false,
+      kind: null,
+      user: null,
+      admin: null,
+      adminConfigured: prev.adminConfigured,
+    }));
+  }
 
   const summary = useMemo(() => computeAssessmentSummary(form), [form]);
   const hasSiteCoords =
@@ -400,6 +465,72 @@ export default function App() {
     }
   }
 
+  if (authLoading) {
+    return (
+      <div className="auth-shell">
+        <div className="auth-card" style={{ textAlign: 'center' }}>
+          <EeuLogo size={42} />
+          <p className="muted" style={{ marginTop: '14px', marginBottom: 0 }}>
+            Checking session…
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (authError) {
+    return (
+      <div className="auth-shell">
+        <div className="auth-card">
+          <EeuLogo size={42} />
+          <div className="error" style={{ marginTop: '16px' }}>
+            Could not reach authentication server: {authError}
+          </div>
+          <div className="actions" style={{ marginTop: '14px' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => window.location.reload()}
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (route === '/admin') {
+    return (
+      <AdminPage
+        auth={auth}
+        onAuthenticated={setAuth}
+        onLogout={handleLogout}
+        onNavigateHome={() => navigateTo('/')}
+      />
+    );
+  }
+
+  if (!auth.authenticated) {
+    return (
+      <AuthPage
+        onAuthenticated={setAuth}
+        onNavigateAdmin={() => navigateTo('/admin')}
+      />
+    );
+  }
+
+  if (auth.kind === 'user' && auth.user?.status !== 'approved') {
+    return (
+      <PendingApprovalPage
+        user={auth.user}
+        onSessionChange={setAuth}
+        onLogout={handleLogout}
+        onNavigateAdmin={() => navigateTo('/admin')}
+      />
+    );
+  }
+
   return (
     <div className="dashboard-shell">
       <Sidebar summary={summary} hasSiteCoords={hasSiteCoords} />
@@ -409,10 +540,13 @@ export default function App() {
           project={form.project}
           date={form.date}
           urban={form.urban}
+          auth={auth}
           onPrint={() => window.print()}
           onDownloadJson={handleDownloadJson}
           onDownloadCsv={handleDownloadCsv}
           onReset={handleResetForm}
+          onNavigateAdmin={() => navigateTo('/admin')}
+          onLogout={handleLogout}
         />
 
         <main className="dashboard-content">
