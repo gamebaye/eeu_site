@@ -6,11 +6,25 @@ export function RemotenessFormSection({
   onGetRoadDistance,
 }) {
   return (
-    <section id="remote">
-      <h2>
-        Form 6 — Site location and remoteness{' '}
-        <span className="muted">Weight: 10%</span>
-      </h2>
+    <section id="remote" className="card">
+      <div className="card-header">
+        <div className="card-title-row">
+          <span className="card-num">6</span>
+          <div>
+            <h2>Site location and remoteness</h2>
+            <p className="card-subtitle">
+              Practical road travel distance from EEU Regional Office
+            </p>
+          </div>
+        </div>
+        <div className="card-badges">
+          <span className="chip weight">Weight: 10%</span>
+          <span className={`chip ${remoteScore !== null ? 'score-ok' : ''}`}>
+            {remoteScore !== null ? `Score: ${remoteScore} / 4` : 'Pending'}
+          </span>
+        </div>
+      </div>
+
       <div className="grid">
         <div className="field">
           <label htmlFor="officeKm">
@@ -36,11 +50,7 @@ export function RemotenessFormSection({
           />
         </div>
       </div>
-      <p className="hint">
-        Score 1: 0–50 km; 2: &gt;50–100 km; 3: &gt;100–200 km; 4: &gt;200 km.
-        Use practical travel distance, not straight-line distance. Avoid
-        duplicating transport costs already covered by another model.
-      </p>
+
       <div className="actions">
         <button
           className="btn green"
@@ -53,13 +63,22 @@ export function RemotenessFormSection({
           {routeStatus}
         </span>
       </div>
-      <label htmlFor="remoteNote">Remoteness remarks / evidence</label>
-      <textarea
-        id="remoteNote"
-        value={form.remoteNote}
-        onChange={(e) => onFieldChange('remoteNote', e.target.value)}
-        placeholder="Regional office route, travel time, supervision, accommodation, fuel, communication and support availability."
-      />
+
+      <p className="hint">
+        Score 1: 0–50 km; 2: &gt;50–100 km; 3: &gt;100–200 km; 4: &gt;200 km.
+        Use practical travel distance, not straight-line distance. Avoid
+        duplicating transport costs already covered by another model.
+      </p>
+
+      <div style={{ marginTop: '12px' }}>
+        <label htmlFor="remoteNote">Remoteness remarks / evidence</label>
+        <textarea
+          id="remoteNote"
+          value={form.remoteNote}
+          onChange={(e) => onFieldChange('remoteNote', e.target.value)}
+          placeholder="Regional office route, travel time, supervision, accommodation, fuel, communication and support availability."
+        />
+      </div>
     </section>
   );
 }

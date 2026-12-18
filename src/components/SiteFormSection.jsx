@@ -11,8 +11,25 @@ export function SiteFormSection({
   weatherStatus,
 }) {
   return (
-    <section id="site">
-      <h2>Form 1 — Site identification and GPS</h2>
+    <section id="site" className="card">
+      <div className="card-header">
+        <div className="card-title-row">
+          <span className="card-num">1</span>
+          <div>
+            <h2>Site identification and GPS</h2>
+            <p className="card-subtitle">
+              Project metadata, Regional Office location, site center &amp; MV
+              line endpoints
+            </p>
+          </div>
+        </div>
+        <div className="card-badges">
+          {form.urban === 'yes' && (
+            <span className="chip urban">Urban Override</span>
+          )}
+        </div>
+      </div>
+
       <div className="grid three">
         <div className="field">
           <label htmlFor="project">Project / work segment</label>
@@ -88,11 +105,12 @@ export function SiteFormSection({
         </div>
         <div className="field">
           <label>
-            Capture Regional Office GPS (only when physically at the office)
+            Capture Regional Office GPS (when physically at office)
           </label>
           <button
             className="btn secondary"
             type="button"
+            style={{ width: '100%' }}
             onClick={() => onGpsCapture('olat', 'olon')}
           >
             Get Regional Office GPS
@@ -134,154 +152,166 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <h3>Center of site GPS position</h3>
-      <div className="grid">
-        <div className="field">
-          <label htmlFor="clat">Center latitude</label>
-          <div className="gpsrow">
+      <div className="subpanel">
+        <h3>Center of site GPS position</h3>
+        <div className="grid">
+          <div className="field">
+            <label htmlFor="clat">Center latitude</label>
+            <div className="gpsrow">
+              <input
+                id="clat"
+                type="number"
+                step="any"
+                value={form.clat}
+                onChange={(e) => onFieldChange('clat', e.target.value)}
+                onBlur={onCenterCoordsBlur}
+                placeholder="Latitude"
+              />
+              <button
+                className="btn secondary"
+                type="button"
+                onClick={() => onGpsCapture('clat', 'clon')}
+              >
+                Get GPS
+              </button>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="clon">Center longitude</label>
             <input
-              id="clat"
+              id="clon"
               type="number"
               step="any"
-              value={form.clat}
-              onChange={(e) => onFieldChange('clat', e.target.value)}
+              value={form.clon}
+              onChange={(e) => onFieldChange('clon', e.target.value)}
               onBlur={onCenterCoordsBlur}
-              placeholder="Latitude"
+              placeholder="Longitude"
             />
-            <button
-              className="btn secondary"
-              type="button"
-              onClick={() => onGpsCapture('clat', 'clon')}
-            >
-              Get GPS
-            </button>
           </div>
         </div>
-        <div className="field">
-          <label htmlFor="clon">Center longitude</label>
-          <input
-            id="clon"
-            type="number"
-            step="any"
-            value={form.clon}
-            onChange={(e) => onFieldChange('clon', e.target.value)}
-            onBlur={onCenterCoordsBlur}
-            placeholder="Longitude"
-          />
+        <div className="actions">
+          <button
+            className="btn green"
+            type="button"
+            onClick={() => onGetWeather()}
+          >
+            Get current temperature &amp; humidity from site GPS
+          </button>
+          <span id="weatherStatus" className="small">
+            {weatherStatus}
+          </span>
         </div>
       </div>
 
-      <h3>MV line reference positions</h3>
-      <div className="grid">
-        <div className="field">
-          <label htmlFor="tlat">MV tapping point latitude</label>
-          <div className="gpsrow">
+      <div className="subpanel">
+        <h3>MV line reference positions &amp; elevations</h3>
+        <div className="grid">
+          <div className="field">
+            <label htmlFor="tlat">MV tapping point latitude</label>
+            <div className="gpsrow">
+              <input
+                id="tlat"
+                type="number"
+                step="any"
+                value={form.tlat}
+                onChange={(e) => onFieldChange('tlat', e.target.value)}
+                onBlur={onLineCoordsBlur}
+              />
+              <button
+                className="btn secondary"
+                type="button"
+                onClick={() => onGpsCapture('tlat', 'tlon')}
+              >
+                Get GPS
+              </button>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="tlon">MV tapping point longitude</label>
             <input
-              id="tlat"
+              id="tlon"
               type="number"
               step="any"
-              value={form.tlat}
-              onChange={(e) => onFieldChange('tlat', e.target.value)}
+              value={form.tlon}
+              onChange={(e) => onFieldChange('tlon', e.target.value)}
               onBlur={onLineCoordsBlur}
             />
-            <button
-              className="btn secondary"
-              type="button"
-              onClick={() => onGpsCapture('tlat', 'tlon')}
-            >
-              Get GPS
-            </button>
           </div>
-        </div>
-        <div className="field">
-          <label htmlFor="tlon">MV tapping point longitude</label>
-          <input
-            id="tlon"
-            type="number"
-            step="any"
-            value={form.tlon}
-            onChange={(e) => onFieldChange('tlon', e.target.value)}
-            onBlur={onLineCoordsBlur}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="dlat">MV dead-end latitude</label>
-          <div className="gpsrow">
+          <div className="field">
+            <label htmlFor="dlat">MV dead-end latitude</label>
+            <div className="gpsrow">
+              <input
+                id="dlat"
+                type="number"
+                step="any"
+                value={form.dlat}
+                onChange={(e) => onFieldChange('dlat', e.target.value)}
+                onBlur={onLineCoordsBlur}
+              />
+              <button
+                className="btn secondary"
+                type="button"
+                onClick={() => onGpsCapture('dlat', 'dlon')}
+              >
+                Get GPS
+              </button>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="dlon">MV dead-end longitude</label>
             <input
-              id="dlat"
+              id="dlon"
               type="number"
               step="any"
-              value={form.dlat}
-              onChange={(e) => onFieldChange('dlat', e.target.value)}
+              value={form.dlon}
+              onChange={(e) => onFieldChange('dlon', e.target.value)}
               onBlur={onLineCoordsBlur}
             />
-            <button
-              className="btn secondary"
-              type="button"
-              onClick={() => onGpsCapture('dlat', 'dlon')}
-            >
-              Get GPS
-            </button>
           </div>
         </div>
-        <div className="field">
-          <label htmlFor="dlon">MV dead-end longitude</label>
-          <input
-            id="dlon"
-            type="number"
-            step="any"
-            value={form.dlon}
-            onChange={(e) => onFieldChange('dlon', e.target.value)}
-            onBlur={onLineCoordsBlur}
-          />
-        </div>
-      </div>
 
-      <div className="actions">
-        <button className="btn secondary" type="button" onClick={onGetElevations}>
-          Get online elevations
-        </button>
-        <span id="elevStatus" className="small">
-          {elevStatus}
-        </span>
-      </div>
-      <div className="actions">
-        <button className="btn green" type="button" onClick={() => onGetWeather()}>
-          Get current temperature &amp; humidity from site GPS
-        </button>
-        <span id="weatherStatus" className="small">
-          {weatherStatus}
-        </span>
-      </div>
+        <div className="actions">
+          <button
+            className="btn secondary"
+            type="button"
+            onClick={onGetElevations}
+          >
+            Get online elevations
+          </button>
+          <span id="elevStatus" className="small">
+            {elevStatus}
+          </span>
+        </div>
 
-      <div className="grid">
-        <div className="field">
-          <label htmlFor="telev">Tapping point elevation (m)</label>
-          <input
-            id="telev"
-            type="number"
-            step="any"
-            value={form.telev}
-            onChange={(e) => onElevationChange('telev', e.target.value)}
-            placeholder="Enter surveyed elevation if known"
-          />
+        <div className="grid" style={{ marginTop: '12px' }}>
+          <div className="field">
+            <label htmlFor="telev">Tapping point elevation (m)</label>
+            <input
+              id="telev"
+              type="number"
+              step="any"
+              value={form.telev}
+              onChange={(e) => onElevationChange('telev', e.target.value)}
+              placeholder="Enter surveyed elevation if known"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="delev">Dead-end elevation (m)</label>
+            <input
+              id="delev"
+              type="number"
+              step="any"
+              value={form.delev}
+              onChange={(e) => onElevationChange('delev', e.target.value)}
+              placeholder="Enter surveyed elevation if known"
+            />
+          </div>
         </div>
-        <div className="field">
-          <label htmlFor="delev">Dead-end elevation (m)</label>
-          <input
-            id="delev"
-            type="number"
-            step="any"
-            value={form.delev}
-            onChange={(e) => onElevationChange('delev', e.target.value)}
-            placeholder="Enter surveyed elevation if known"
-          />
-        </div>
+        <p className="hint">
+          Online elevation is indicative terrain data. Prefer verified
+          survey/GNSS elevations for official engineering assessment.
+        </p>
       </div>
-      <p className="hint">
-        Online elevation is indicative terrain data. Prefer verified
-        survey/GNSS elevations for official engineering assessment.
-      </p>
     </section>
   );
 }

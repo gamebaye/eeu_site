@@ -1,5 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
-import { Header } from './components/Header';
+import { Sidebar } from './components/Sidebar';
+import { Topbar } from './components/Topbar';
+import { KpiStrip } from './components/KpiStrip';
+import { LiveSummaryRail } from './components/LiveSummaryRail';
+import { EeuLogo } from './components/EeuLogo';
 import { AccountApprovalSection } from './components/AccountApprovalSection';
 import { SiteFormSection } from './components/SiteFormSection';
 import { RoadFormSection } from './components/RoadFormSection';
@@ -33,6 +37,8 @@ export default function App() {
   const lastLineKeyRef = useRef('');
 
   const summary = useMemo(() => computeAssessmentSummary(form), [form]);
+  const hasSiteCoords =
+    parseFinite(form.clat) !== null && parseFinite(form.clon) !== null;
 
   function handleFieldChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -146,7 +152,7 @@ export default function App() {
     currentSegments = segmentData
   ) {
     const dist = calcGpsStraightLine(currentForm);
-    let nextForm = { ...currentForm };
+    const nextForm = { ...currentForm };
 
     if (
       dist !== null &&
@@ -396,94 +402,122 @@ export default function App() {
   }
 
   return (
-    <>
-      <Header />
-      <main>
-        <AccountApprovalSection />
+    <div className="dashboard-shell">
+      <Sidebar summary={summary} hasSiteCoords={hasSiteCoords} />
 
-        <div className="notice">
-          <b>Method note:</b> This tool applies the weights, scoring bands and
-          category thresholds as per approved procedure. It is an assessment
-          aid-not an EEU approval, official certification, or substitute for the
-          currently authorized EEU procedure. Confirm the applicable revision
-          and obtain authorized review before using a result for
-          contract/payment decisions.
-        </div>
-
-        <nav>
-          <a href="#site">1. Site &amp; GPS</a>
-          <a href="#road">2. Road</a>
-          <a href="#terrain">3. Topography</a>
-          <a href="#climate">4. Climate</a>
-          <a href="#labor">5. Labor</a>
-          <a href="#remote">6. Remoteness</a>
-          <a href="#result">Final result</a>
-        </nav>
-
-        <SiteFormSection
-          form={form}
-          onFieldChange={handleFieldChange}
-          onGpsCapture={handleGpsCapture}
-          onGetElevations={() => getElevations(form)}
-          onGetWeather={() => getWeather(form)}
-          onCenterCoordsBlur={handleCenterCoordsBlur}
-          onLineCoordsBlur={handleLineCoordsBlur}
-          onElevationChange={handleElevationChange}
-          elevStatus={elevStatus}
-          weatherStatus={weatherStatus}
-        />
-
-        <RoadFormSection form={form} onFieldChange={handleFieldChange} />
-
-        <TerrainFormSection
-          form={form}
-          segmentData={segmentData}
-          gpsDistanceText={gpsDistanceText}
-          terrainScore={summary.scores.terrain}
-          onFieldChange={handleFieldChange}
-          onDistanceChange={handleDistanceChange}
-          onGetElevations={() => getElevations(form)}
-          onCalcSlope={handleCalcSlope}
-        />
-
-        <ClimateFormSection
-          form={form}
-          onFieldChange={handleFieldChange}
-          onCalcThi={handleCalcThi}
-        />
-
-        <LaborFormSection form={form} onFieldChange={handleFieldChange} />
-
-        <RemotenessFormSection
-          form={form}
-          remoteScore={summary.scores.remote}
-          routeStatus={routeStatus}
-          onFieldChange={handleFieldChange}
-          onGetRoadDistance={() => getRoadDistance(form)}
-        />
-
-        <ResultSection
-          summary={summary}
+      <div className="dashboard-main-wrap">
+        <Topbar
+          project={form.project}
+          date={form.date}
+          urban={form.urban}
           onPrint={() => window.print()}
           onDownloadJson={handleDownloadJson}
           onDownloadCsv={handleDownloadCsv}
           onReset={handleResetForm}
         />
-      </main>
 
-      <footer>
-        <p>
-          <b>Prepared by:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
-        </p>
-        <p>
-          <b>References:</b> Revised Flat Rate Price Manual for Outsourcing
-          Distribution Line Construction and Maintenance Services, Section 13
-          (Pages 49–53).Online services for weather, elevation, and
-          road-distance calculations may be used to obtain preliminary estimates.
-          However, all estimated data must be verified and validated before
-          final categorization and official approval.
-        </p>
-      </footer>
-    </>
+        <main className="dashboard-content">
+          <div className="print-header">
+            <EeuLogo size={38} />
+            <div style={{ textAlign: 'right' }}>
+              <strong style={{ fontSize: '15px' }}>
+                {form.project.trim() || 'EEU Site Category Assessment'}
+              </strong>
+              <div className="small">{form.date || 'Assessment Report'}</div>
+            </div>
+          </div>
+
+          <KpiStrip form={form} summary={summary} />
+
+          <div className="workspace-grid">
+            <div className="workspace-main">
+              <div className="notice">
+                <b>Method note:</b> This tool applies the weights, scoring bands
+                and category thresholds as per approved procedure. It is an
+                assessment aid-not an EEU approval, official certification, or
+                substitute for the currently authorized EEU procedure. Confirm
+                the applicable revision and obtain authorized review before
+                using a result for contract/payment decisions.
+              </div>
+
+              <AccountApprovalSection />
+
+              <SiteFormSection
+                form={form}
+                onFieldChange={handleFieldChange}
+                onGpsCapture={handleGpsCapture}
+                onGetElevations={() => getElevations(form)}
+                onGetWeather={() => getWeather(form)}
+                onCenterCoordsBlur={handleCenterCoordsBlur}
+                onLineCoordsBlur={handleLineCoordsBlur}
+                onElevationChange={handleElevationChange}
+                elevStatus={elevStatus}
+                weatherStatus={weatherStatus}
+              />
+
+              <RoadFormSection form={form} onFieldChange={handleFieldChange} />
+
+              <TerrainFormSection
+                form={form}
+                segmentData={segmentData}
+                gpsDistanceText={gpsDistanceText}
+                terrainScore={summary.scores.terrain}
+                onFieldChange={handleFieldChange}
+                onDistanceChange={handleDistanceChange}
+                onGetElevations={() => getElevations(form)}
+                onCalcSlope={handleCalcSlope}
+              />
+
+              <ClimateFormSection
+                form={form}
+                climateScore={summary.scores.climate}
+                onFieldChange={handleFieldChange}
+                onCalcThi={handleCalcThi}
+              />
+
+              <LaborFormSection form={form} onFieldChange={handleFieldChange} />
+
+              <RemotenessFormSection
+                form={form}
+                remoteScore={summary.scores.remote}
+                routeStatus={routeStatus}
+                onFieldChange={handleFieldChange}
+                onGetRoadDistance={() => getRoadDistance(form)}
+              />
+
+              <ResultSection
+                summary={summary}
+                onPrint={() => window.print()}
+                onDownloadJson={handleDownloadJson}
+                onDownloadCsv={handleDownloadCsv}
+                onReset={handleResetForm}
+              />
+            </div>
+
+            <LiveSummaryRail
+              summary={summary}
+              onPrint={() => window.print()}
+              onDownloadJson={handleDownloadJson}
+              onDownloadCsv={handleDownloadCsv}
+              onReset={handleResetForm}
+            />
+          </div>
+
+          <footer className="dashboard-footer">
+            <p>
+              <b>Prepared by:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
+            </p>
+            <p>
+              <b>References:</b> Revised Flat Rate Price Manual for Outsourcing
+              Distribution Line Construction and Maintenance Services, Section
+              13 (Pages 49–53). Online services for weather, elevation, and
+              road-distance calculations may be used to obtain preliminary
+              estimates. However, all estimated data must be verified and
+              validated before final categorization and official approval.
+            </p>
+          </footer>
+        </main>
+      </div>
+    </div>
   );
 }
