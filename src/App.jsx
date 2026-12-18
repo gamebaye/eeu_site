@@ -714,10 +714,10 @@ export default function App() {
             <p>
               <b>Email:</b>{' '}
               <a
-                href="mailto:agemeppm@gmail.com"
+                href="mailto:gemeppm@gmail.com"
                 style={{ color: 'var(--eeu-green-dark)' }}
               >
-                agemeppm@gmail.com
+                gemeppm@gmail.com
               </a>
             </p>
             <p>

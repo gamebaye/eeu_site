@@ -2,15 +2,6 @@ import { useState } from 'react';
 import { EeuLogo } from './EeuLogo';
 import { loginUser, registerUser } from '../utils/api';
 
-const ROLE_OPTIONS = [
-  'PPM Engineer',
-  'Distribution Engineer',
-  'Site Supervisor',
-  'Regional Coordinator',
-  'Surveyor / Inspector',
-  'Other',
-];
-
 export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
   const [mode, setMode] = useState('login');
   const [loading, setLoading] = useState(false);
@@ -24,8 +15,7 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [eeuId, setEeuId] = useState('');
-  const [roleSelect, setRoleSelect] = useState(ROLE_OPTIONS[0]);
-  const [customRole, setCustomRole] = useState('');
+  const [role, setRole] = useState('');
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
 
@@ -47,8 +37,7 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
     e.preventDefault();
     setError('');
 
-    const finalRole =
-      roleSelect === 'Other' ? customRole.trim() : roleSelect.trim();
+    const finalRole = role.trim();
 
     if (!firstName.trim() || !lastName.trim() || !eeuId.trim() || !finalRole) {
       setError('Please enter First Name, Last Name, EEU ID, and Role.');
@@ -214,32 +203,15 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
               </div>
               <div className="field">
                 <label htmlFor="reg-role">Role</label>
-                <select
-                  id="reg-role"
-                  value={roleSelect}
-                  onChange={(e) => setRoleSelect(e.target.value)}
-                >
-                  {ROLE_OPTIONS.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {roleSelect === 'Other' && (
-              <div className="field">
-                <label htmlFor="reg-custom-role">Specify Role</label>
                 <input
-                  id="reg-custom-role"
-                  value={customRole}
-                  onChange={(e) => setCustomRole(e.target.value)}
-                  placeholder="Enter your job title or role"
+                  id="reg-role"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  placeholder="Enter your role"
                   required
                 />
               </div>
-            )}
+            </div>
 
             <div className="grid">
               <div className="field">

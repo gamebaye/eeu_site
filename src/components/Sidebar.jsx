@@ -96,10 +96,10 @@ export function Sidebar({ summary, hasSiteCoords }) {
         <div style={{ marginTop: '3px' }}>
           Email:{' '}
           <a
-            href="mailto:agemeppm@gmail.com"
+            href="mailto:gemeppm@gmail.com"
             style={{ color: 'var(--eeu-green-dark)', textDecoration: 'none' }}
           >
-            agemeppm@gmail.com
+            gemeppm@gmail.com
           </a>
         </div>
         <div style={{ marginTop: '4px' }}>
