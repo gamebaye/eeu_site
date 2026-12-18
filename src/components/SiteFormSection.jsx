@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { MapPicker } from './MapPicker';
+
 export function SiteFormSection({
   form,
   onFieldChange,
   onGpsCapture,
+  onMapSelect,
   onGetElevations,
   onGetWeather,
   onCenterCoordsBlur,
@@ -10,6 +14,14 @@ export function SiteFormSection({
   elevStatus,
   weatherStatus,
 }) {
+  const [mapOpen, setMapOpen] = useState(false);
+  const [mapTarget, setMapTarget] = useState('center');
+
+  function openMapFor(targetKey) {
+    setMapTarget(targetKey);
+    setMapOpen(true);
+  }
+
   return (
     <section id="site" className="card">
       <div className="card-header">
@@ -24,11 +36,28 @@ export function SiteFormSection({
           </div>
         </div>
         <div className="card-badges">
+          <button
+            type="button"
+            className="btn secondary sm"
+            onClick={() => setMapOpen((prev) => !prev)}
+          >
+            {mapOpen ? 'Hide Map' : 'Select on Map'}
+          </button>
           {form.urban === 'yes' && (
             <span className="chip urban">Urban Override</span>
           )}
         </div>
       </div>
+
+      {mapOpen && (
+        <MapPicker
+          form={form}
+          activeTarget={mapTarget}
+          onChangeTarget={setMapTarget}
+          onSelectLocation={onMapSelect}
+          onClose={() => setMapOpen(false)}
+        />
+      )}
 
       <div className="grid three">
         <div className="field">
@@ -107,14 +136,23 @@ export function SiteFormSection({
           <label>
             Capture Regional Office GPS (when physically at office)
           </label>
-          <button
-            className="btn secondary"
-            type="button"
-            style={{ width: '100%' }}
-            onClick={() => onGpsCapture('olat', 'olon')}
-          >
-            Get Regional Office GPS
-          </button>
+          <div className="gpsrow">
+            <button
+              className="btn secondary"
+              type="button"
+              style={{ flex: 1 }}
+              onClick={() => onGpsCapture('olat', 'olon')}
+            >
+              Get GPS
+            </button>
+            <button
+              className="btn ghost"
+              type="button"
+              onClick={() => openMapFor('office')}
+            >
+              Map
+            </button>
+          </div>
         </div>
         <div className="field">
           <label htmlFor="load">Center load (kVA)</label>
@@ -174,6 +212,13 @@ export function SiteFormSection({
               >
                 Get GPS
               </button>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => openMapFor('center')}
+              >
+                Map
+              </button>
             </div>
           </div>
           <div className="field">
@@ -224,6 +269,13 @@ export function SiteFormSection({
               >
                 Get GPS
               </button>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => openMapFor('tapping')}
+              >
+                Map
+              </button>
             </div>
           </div>
           <div className="field">
@@ -254,6 +306,13 @@ export function SiteFormSection({
                 onClick={() => onGpsCapture('dlat', 'dlon')}
               >
                 Get GPS
+              </button>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => openMapFor('deadend')}
+              >
+                Map
               </button>
             </div>
           </div>

@@ -369,6 +369,42 @@ export default function App() {
     );
   }
 
+  function handleMapSelect(targetKey, latVal, lonVal) {
+    const fieldMap = {
+      office: ['olat', 'olon'],
+      center: ['clat', 'clon'],
+      tapping: ['tlat', 'tlon'],
+      deadend: ['dlat', 'dlon'],
+    };
+    const pair = fieldMap[targetKey];
+    if (!pair) return;
+
+    const [latId, lonId] = pair;
+    const nextForm = { ...form, [latId]: latVal, [lonId]: lonVal };
+    setForm(nextForm);
+
+    if (targetKey === 'office') {
+      if (
+        parseFinite(nextForm.clat) !== null &&
+        parseFinite(nextForm.clon) !== null
+      ) {
+        getRoadDistance(nextForm);
+      }
+    } else if (targetKey === 'center') {
+      lastWeatherKeyRef.current = `${latVal},${lonVal}`;
+      getWeather(nextForm);
+      if (
+        parseFinite(nextForm.olat) !== null &&
+        parseFinite(nextForm.olon) !== null
+      ) {
+        getRoadDistance(nextForm);
+      }
+    } else if (targetKey === 'tapping' || targetKey === 'deadend') {
+      lastLineKeyRef.current = `${nextForm.tlat},${nextForm.tlon},${nextForm.dlat},${nextForm.dlon}`;
+      autoTopography(true, nextForm, segmentData);
+    }
+  }
+
   function handleCenterCoordsBlur() {
     if (parseFinite(form.clat) !== null && parseFinite(form.clon) !== null) {
       const key = `${form.clat},${form.clon}`;
@@ -586,6 +622,7 @@ export default function App() {
                 form={form}
                 onFieldChange={handleFieldChange}
                 onGpsCapture={handleGpsCapture}
+                onMapSelect={handleMapSelect}
                 onGetElevations={() => getElevations(form)}
                 onGetWeather={() => getWeather(form)}
                 onCenterCoordsBlur={handleCenterCoordsBlur}
