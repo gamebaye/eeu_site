@@ -108,6 +108,18 @@ export default function App() {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  function handleSignOffChange(group, index, field, value) {
+    setForm((prev) => ({
+      ...prev,
+      signOff: {
+        ...prev.signOff,
+        [group]: prev.signOff[group].map((item, idx) =>
+          idx === index ? { ...item, [field]: value } : item
+        ),
+      },
+    }));
+  }
+
   function calcGpsStraightLine(currentForm) {
     const a = parseFinite(currentForm.tlat);
     const b = parseFinite(currentForm.tlon);
@@ -541,9 +553,6 @@ export default function App() {
           date={form.date}
           urban={form.urban}
           auth={auth}
-          onPrint={() => window.print()}
-          onDownloadJson={handleDownloadJson}
-          onDownloadCsv={handleDownloadCsv}
           onReset={handleResetForm}
           onNavigateAdmin={() => navigateTo('/admin')}
           onLogout={handleLogout}
@@ -618,6 +627,8 @@ export default function App() {
 
               <ResultSection
                 summary={summary}
+                signOff={form.signOff}
+                onSignOffChange={handleSignOffChange}
                 onPrint={() => window.print()}
                 onDownloadJson={handleDownloadJson}
                 onDownloadCsv={handleDownloadCsv}

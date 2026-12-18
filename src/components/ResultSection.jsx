@@ -8,8 +8,16 @@ const CATEGORY_DESCRIPTIONS = {
   'Category III': 'Difficult condition.',
 };
 
+const SIGN_OFF_GROUPS = [
+  { key: 'preparedBy', title: 'Prepared by' },
+  { key: 'checkedBy', title: 'Checked by' },
+  { key: 'approvedBy', title: 'Approved by' },
+];
+
 export function ResultSection({
   summary,
+  signOff,
+  onSignOffChange,
   onPrint,
   onDownloadJson,
   onDownloadCsv,
@@ -106,6 +114,70 @@ export function ResultSection({
               ))}
             </tbody>
           </table>
+        </div>
+
+        <div className="signoff-section">
+          <div className="signoff-section-header">
+            <h3 style={{ margin: 0 }}>Sign-off &amp; Verification</h3>
+            <span className="small">All fields optional</span>
+          </div>
+
+          <div className="signoff-groups">
+            {SIGN_OFF_GROUPS.map((group) => (
+              <div key={group.key} className="subpanel signoff-card">
+                <h4 className="signoff-title">{group.title}</h4>
+                <div className="signoff-rows">
+                  {(signOff?.[group.key] || []).map((entry, idx) => (
+                    <div key={idx} className="signoff-row">
+                      <span className="signoff-index">{idx + 1}.</span>
+                      <div className="field">
+                        <label
+                          htmlFor={`${group.key}-name-${idx}`}
+                          className="sr-only"
+                        >
+                          {group.title} {idx + 1} Name
+                        </label>
+                        <input
+                          id={`${group.key}-name-${idx}`}
+                          value={entry.name}
+                          onChange={(e) =>
+                            onSignOffChange(
+                              group.key,
+                              idx,
+                              'name',
+                              e.target.value
+                            )
+                          }
+                          placeholder="Name (optional)"
+                        />
+                      </div>
+                      <div className="field">
+                        <label
+                          htmlFor={`${group.key}-id-${idx}`}
+                          className="sr-only"
+                        >
+                          {group.title} {idx + 1} ID
+                        </label>
+                        <input
+                          id={`${group.key}-id-${idx}`}
+                          value={entry.id}
+                          onChange={(e) =>
+                            onSignOffChange(
+                              group.key,
+                              idx,
+                              'id',
+                              e.target.value
+                            )
+                          }
+                          placeholder="ID (optional)"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

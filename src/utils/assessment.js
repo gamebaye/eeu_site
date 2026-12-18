@@ -28,6 +28,14 @@ export const INITIAL_STATUS = {
   route: 'Requires Regional Office GPS and site center GPS. Uses OpenStreetMap OSRM road routing.',
 };
 
+export function createSignOffSlots() {
+  return [
+    { name: '', id: '' },
+    { name: '', id: '' },
+    { name: '', id: '' },
+  ];
+}
+
 export function createInitialFormState() {
   return {
     project: '',
@@ -65,6 +73,11 @@ export function createInitialFormState() {
     laborRemark: '',
     officeKm: '',
     remoteNote: '',
+    signOff: {
+      preparedBy: createSignOffSlots(),
+      checkedBy: createSignOffSlots(),
+      approvedBy: createSignOffSlots(),
+    },
   };
 }
 

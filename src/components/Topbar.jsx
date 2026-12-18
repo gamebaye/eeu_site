@@ -5,9 +5,6 @@ export function Topbar({
   date,
   urban,
   auth,
-  onPrint,
-  onDownloadJson,
-  onDownloadCsv,
   onReset,
   onNavigateAdmin,
   onLogout,
@@ -43,15 +40,6 @@ export function Topbar({
         </div>
 
         <div className="topbar-actions">
-          <button className="btn ghost sm" type="button" onClick={onDownloadJson}>
-            Export JSON
-          </button>
-          <button className="btn ghost sm" type="button" onClick={onDownloadCsv}>
-            Export CSV
-          </button>
-          <button className="btn green sm" type="button" onClick={onPrint}>
-            Print / PDF
-          </button>
           <button className="btn secondary sm" type="button" onClick={onReset}>
             Clear
           </button>

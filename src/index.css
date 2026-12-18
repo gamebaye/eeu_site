@@ -763,6 +763,68 @@ th {
   font-weight: 700;
 }
 
+/* Sign-off & Verification */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.signoff-section {
+  margin-top: 20px;
+}
+
+.signoff-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.signoff-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.signoff-card {
+  margin-top: 0;
+}
+
+.signoff-title {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--eeu-green-dark);
+}
+
+.signoff-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.signoff-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 2fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.signoff-index {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+}
+
 /* Rail Summary */
 .rail-card {
   background: var(--surface);
@@ -1069,6 +1131,12 @@ th {
   .grid,
   .grid.three {
     grid-template-columns: 1fr;
+  }
+  .signoff-row {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .signoff-row .field:last-child {
+    grid-column: 2;
   }
   .score-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
