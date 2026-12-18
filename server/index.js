@@ -17,6 +17,7 @@ import {
   safeEquals,
   verifyPin,
 } from './auth.js';
+import { sendApprovalRequestEmail } from './mailer.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -132,6 +133,16 @@ app.post(
     const session = await createSession({
       subjectType: 'user',
       userId: user.id,
+    });
+
+    const origin =
+      process.env.APP_URL ||
+      req.get('origin') ||
+      (req.get('host') ? `${req.protocol}://${req.get('host')}` : '');
+    const adminUrl = origin ? `${origin.replace(/\/$/, '')}/admin` : '';
+
+    await sendApprovalRequestEmail(user, adminUrl).catch((err) => {
+      console.error('[mailer] Failed to send approval notification email:', err);
     });
 
     res.cookie(SESSION_COOKIE, session.id, getSessionCookieOptions());
