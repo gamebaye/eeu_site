@@ -25,8 +25,30 @@ const distDir = path.join(rootDir, 'dist');
 const app = express();
 const port = Number(process.env.PORT || 3001);
 
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(cookieParser());
+
+let dbReadyPromise = null;
+
+export function ensureDbInitialized() {
+  if (!dbReadyPromise) {
+    dbReadyPromise = initDb().catch((err) => {
+      dbReadyPromise = null;
+      throw err;
+    });
+  }
+  return dbReadyPromise;
+}
+
+app.use('/api', async (_req, _res, next) => {
+  try {
+    await ensureDbInitialized();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 function asyncHandler(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -366,7 +388,7 @@ app.delete(
   })
 );
 
-if (fs.existsSync(distDir)) {
+if (!process.env.VERCEL && fs.existsSync(distDir)) {
   app.use(express.static(distDir));
   app.use((req, res, next) => {
     if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
@@ -381,13 +403,18 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-initDb()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`EEU auth & API server running on http://localhost:${port}`);
+if (!process.env.VERCEL && process.argv[1] === fileURLToPath(import.meta.url)) {
+  ensureDbInitialized()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`EEU auth & API server running on http://localhost:${port}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to initialize PostgreSQL database:', err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('Failed to initialize PostgreSQL database:', err);
-    process.exit(1);
-  });
+}
+
+export { app };
+export default app;

@@ -17,6 +17,8 @@ export function getPool() {
     pool = new Pool({
       connectionString,
       ssl: isLocal ? false : { rejectUnauthorized: false },
+      max: 5,
+      idleTimeoutMillis: 10000,
     });
   }
   return pool;
