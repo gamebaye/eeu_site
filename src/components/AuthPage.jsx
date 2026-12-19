@@ -49,7 +49,7 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
       !finalRole
     ) {
       setError(
-        'Please enter First Name, Last Name, EEU ID, Phone Number, and Role.'
+        'Please enter First Name, Father Name, EEU ID, Phone Number, and Role.'
       );
       return;
     }
@@ -195,12 +195,12 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
                 />
               </div>
               <div className="field">
-                <label htmlFor="reg-last-name">Last Name</label>
+                <label htmlFor="reg-last-name">Father Name</label>
                 <input
                   id="reg-last-name"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Last name"
+                  placeholder="Father name"
                   required
                 />
               </div>

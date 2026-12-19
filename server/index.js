@@ -98,7 +98,7 @@ app.post(
     if (!firstName || !lastName || !eeuId || !phoneNumber || !role) {
       return res.status(400).json({
         error:
-          'First name, last name, EEU ID, phone number, and role are all required.',
+          'First name, father name, EEU ID, phone number, and role are all required.',
       });
     }
 

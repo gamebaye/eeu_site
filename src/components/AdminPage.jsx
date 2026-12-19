@@ -266,7 +266,7 @@ export function AdminPage({
               <div>
                 <h2>User Access Requests</h2>
                 <p className="card-subtitle">
-                  Review submitted First Name, Last Name, EEU ID, Phone Number,
+                  Review submitted First Name, Father Name, EEU ID, Phone Number,
                   and Role before approving login access
                 </p>
               </div>
