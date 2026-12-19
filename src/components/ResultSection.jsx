@@ -27,6 +27,7 @@ export function ResultSection({
   onReset,
 }) {
   const { scores, missing, total, category, categoryFactor } = summary;
+  const isComplete = total !== null && missing.length === 0;
   const hasAnySignOff = SIGN_OFF_GROUPS.some((group) =>
     (signOff?.[group.key] || []).some((entry) =>
       hasAnyFilled(entry.name, entry.role)
@@ -240,16 +241,29 @@ export function ResultSection({
         </div>
       )}
 
+      {!isComplete && (
+        <p className="small" style={{ color: 'var(--eeu-orange-dark)', marginTop: '12px', marginBottom: 0, fontWeight: 600 }}>
+          Complete all 5 scoring factors ({5 - missing.length} / 5 completed) to enable Submit and Print.
+        </p>
+      )}
+
       <div className="actions" style={{ marginTop: '16px' }}>
         <button
           className="btn"
           type="button"
           onClick={onSubmitAssessment}
-          disabled={submitting}
+          disabled={submitting || !isComplete}
+          title={!isComplete ? 'Complete all 5 scoring factors first' : undefined}
         >
           {submitting ? 'Submitting…' : 'Submit Assessment'}
         </button>
-        <button className="btn green" type="button" onClick={onPrint}>
+        <button
+          className="btn green"
+          type="button"
+          onClick={onPrint}
+          disabled={!isComplete}
+          title={!isComplete ? 'Complete all 5 scoring factors first' : undefined}
+        >
           Print / Save as PDF
         </button>
         <button className="btn ghost" type="button" onClick={onReset}>

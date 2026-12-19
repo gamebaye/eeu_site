@@ -9,6 +9,7 @@ export function LiveSummaryRail({
   onReset,
 }) {
   const { scores, missing, total, category, categoryFactor } = summary;
+  const isComplete = total !== null && missing.length === 0;
 
   return (
     <aside className="workspace-rail" aria-label="Live score summary">
@@ -76,11 +77,18 @@ export function LiveSummaryRail({
             type="button"
             style={{ gridColumn: '1 / -1' }}
             onClick={onSubmitAssessment}
-            disabled={submitting}
+            disabled={submitting || !isComplete}
+            title={!isComplete ? 'Complete all 5 scoring factors first' : undefined}
           >
             {submitting ? 'Submitting…' : 'Submit Assessment'}
           </button>
-          <button className="btn green sm" type="button" onClick={onPrint}>
+          <button
+            className="btn green sm"
+            type="button"
+            onClick={onPrint}
+            disabled={!isComplete}
+            title={!isComplete ? 'Complete all 5 scoring factors first' : undefined}
+          >
             Print / PDF
           </button>
           <button className="btn ghost sm" type="button" onClick={onReset}>

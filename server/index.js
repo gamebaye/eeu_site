@@ -338,15 +338,36 @@ app.post(
         ? req.body.scoresData
         : {};
 
-    const totalScore = Number.isFinite(Number(req.body?.totalScore))
-      ? Number(req.body.totalScore)
-      : null;
+    const requiredFactors = ['road', 'terrain', 'climate', 'labor', 'remote'];
+    const allFactorsPresent = requiredFactors.every(
+      (k) =>
+        scoresData[k] !== null &&
+        scoresData[k] !== undefined &&
+        Number.isFinite(Number(scoresData[k]))
+    );
+
+    const totalScore =
+      req.body?.totalScore !== null &&
+      req.body?.totalScore !== undefined &&
+      Number.isFinite(Number(req.body.totalScore))
+        ? Number(req.body.totalScore)
+        : null;
     const category = req.body?.category
       ? String(req.body.category).trim()
       : null;
-    const categoryFactor = Number.isFinite(Number(req.body?.categoryFactor))
-      ? Number(req.body.categoryFactor)
-      : null;
+    const categoryFactor =
+      req.body?.categoryFactor !== null &&
+      req.body?.categoryFactor !== undefined &&
+      Number.isFinite(Number(req.body.categoryFactor))
+        ? Number(req.body.categoryFactor)
+        : null;
+
+    if (!allFactorsPresent || totalScore === null || !category) {
+      return res.status(400).json({
+        error:
+          'Complete all 5 scoring factors (100% Completion Progress) before submitting.',
+      });
+    }
 
     const userId = req.auth.kind === 'user' ? req.auth.user.id : null;
     const adminEmail = req.auth.kind === 'admin' ? req.auth.admin.email : null;

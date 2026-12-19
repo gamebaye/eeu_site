@@ -101,6 +101,29 @@ export default function App() {
   }
 
   const summary = useMemo(() => computeAssessmentSummary(form), [form]);
+  const isAssessmentComplete =
+    summary.total !== null && summary.missing.length === 0;
+
+  useEffect(() => {
+    const canViewDashboard =
+      route === '/' &&
+      auth.authenticated &&
+      (auth.kind === 'admin' || auth.user?.status === 'approved');
+    if (!canViewDashboard) return undefined;
+
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        if (!isAssessmentComplete) {
+          e.preventDefault();
+          alert(
+            'Complete all 5 scoring factors (100% Completion Progress) before printing.'
+          );
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [route, auth, isAssessmentComplete]);
   const hasSiteCoords =
     parseFinite(form.clat) !== null && parseFinite(form.clon) !== null;
 
@@ -504,6 +527,15 @@ export default function App() {
   }
 
   async function handleSubmitAssessment() {
+    if (!isAssessmentComplete) {
+      setSubmitStatus({
+        success: '',
+        error:
+          'Complete all 5 scoring factors (100% Completion Progress) before submitting.',
+      });
+      return;
+    }
+
     setSubmitting(true);
     setSubmitStatus({ success: '', error: '' });
     try {
@@ -525,6 +557,18 @@ export default function App() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function handlePrintAssessment() {
+    if (!isAssessmentComplete) {
+      setSubmitStatus({
+        success: '',
+        error:
+          'Complete all 5 scoring factors (100% Completion Progress) before printing.',
+      });
+      return;
+    }
+    window.print();
   }
 
   function handleOpenSubmittedAssessment(assessment) {
@@ -742,7 +786,7 @@ export default function App() {
                 onSubmitAssessment={handleSubmitAssessment}
                 submitting={submitting}
                 submitStatus={submitStatus}
-                onPrint={() => window.print()}
+                onPrint={handlePrintAssessment}
                 onReset={handleResetForm}
               />
 
@@ -781,7 +825,7 @@ export default function App() {
               onSubmitAssessment={handleSubmitAssessment}
               submitting={submitting}
               submitStatus={submitStatus}
-              onPrint={() => window.print()}
+              onPrint={handlePrintAssessment}
               onReset={handleResetForm}
             />
           </div>
