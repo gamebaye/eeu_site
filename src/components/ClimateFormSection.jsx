@@ -1,11 +1,23 @@
+import { hasAnyFilled } from '../utils/assessment';
+
 export function ClimateFormSection({
   form,
   climateScore,
   onFieldChange,
   onCalcThi,
 }) {
+  const hasClimateInput = hasAnyFilled(
+    form.temp,
+    form.rh,
+    form.thi,
+    form.climateNote
+  );
+
   return (
-    <section id="climate" className="card">
+    <section
+      id="climate"
+      className={`card ${hasClimateInput ? '' : 'print-empty'}`}
+    >
       <div className="card-header">
         <div className="card-title-row">
           <span className="card-num">4</span>

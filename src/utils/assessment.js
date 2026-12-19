@@ -83,6 +83,10 @@ export function parseFinite(val) {
   return Number.isFinite(x) ? x : null;
 }
 
+export function hasAnyFilled(...values) {
+  return values.some((val) => String(val ?? '').trim() !== '');
+}
+
 export function haversineMeters(a, b, c, d) {
   const r = Math.PI / 180;
   const R = 6371000;

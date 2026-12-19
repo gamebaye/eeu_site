@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { MapPicker } from './MapPicker';
+import { hasAnyFilled } from '../utils/assessment';
 
 export function SiteFormSection({
   form,
@@ -29,8 +30,33 @@ export function SiteFormSection({
     });
   }
 
+  const hasIdentity = hasAnyFilled(
+    form.project,
+    form.region,
+    form.zone,
+    form.woreda,
+    form.town,
+    form.office,
+    form.olat,
+    form.olon,
+    form.mvKm,
+    form.lvKm,
+    form.date,
+    form.urban === 'yes' ? 'yes' : ''
+  );
+  const hasCenterGps = hasAnyFilled(form.clat, form.clon);
+  const hasLineGps = hasAnyFilled(
+    form.tlat,
+    form.tlon,
+    form.dlat,
+    form.dlon,
+    form.telev,
+    form.delev
+  );
+  const hasAnySiteField = hasIdentity || hasCenterGps || hasLineGps;
+
   return (
-    <section id="site" className="card">
+    <section id="site" className={`card ${hasAnySiteField ? '' : 'print-empty'}`}>
       <div className="card-header">
         <div className="card-title-row">
           <span className="card-num">1</span>
@@ -49,7 +75,7 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <div className="grid three">
+      <div className={`grid three ${hasIdentity ? '' : 'print-empty'}`}>
         <div className="field">
           <label htmlFor="project">Project / work segment</label>
           <input
@@ -201,7 +227,7 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <div className="subpanel">
+      <div className={`subpanel ${hasCenterGps ? '' : 'print-empty'}`}>
         <h3>Center of site GPS position</h3>
         <div className="grid">
           <div className="field">
@@ -276,7 +302,7 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <div className="subpanel">
+      <div className={`subpanel ${hasLineGps ? '' : 'print-empty'}`}>
         <h3>MV line reference positions &amp; elevations</h3>
         <div className="grid">
           <div className="field">

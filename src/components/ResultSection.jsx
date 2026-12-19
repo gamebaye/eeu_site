@@ -1,4 +1,4 @@
-import { SCORE_LABELS, WEIGHTS } from '../utils/assessment';
+import { SCORE_LABELS, WEIGHTS, hasAnyFilled } from '../utils/assessment';
 
 const CATEGORY_DESCRIPTIONS = {
   'Category IV':
@@ -24,6 +24,11 @@ export function ResultSection({
   onReset,
 }) {
   const { scores, missing, total, category, categoryFactor } = summary;
+  const hasAnySignOff = SIGN_OFF_GROUPS.some((group) =>
+    (signOff?.[group.key] || []).some((entry) =>
+      hasAnyFilled(entry.name, entry.role)
+    )
+  );
 
   return (
     <div className="result card" id="result">
@@ -116,7 +121,7 @@ export function ResultSection({
           </table>
         </div>
 
-        <div className="signoff-section">
+        <div className={`signoff-section ${hasAnySignOff ? '' : 'print-empty'}`}>
           <div className="signoff-section-header">
             <h3 style={{ margin: 0 }}>Sign-off &amp; Verification</h3>
             <span className="small">All fields optional</span>
@@ -125,8 +130,14 @@ export function ResultSection({
           <div className="signoff-groups">
             {SIGN_OFF_GROUPS.map((group) => {
               const entries = signOff?.[group.key] || [];
+              const hasGroupFilled = entries.some((entry) =>
+                hasAnyFilled(entry.name, entry.role)
+              );
               return (
-                <div key={group.key} className="subpanel signoff-card">
+                <div
+                  key={group.key}
+                  className={`subpanel signoff-card ${hasGroupFilled ? '' : 'print-empty'}`}
+                >
                   <div className="signoff-card-header">
                     <h4 className="signoff-title">{group.title}</h4>
                     <button
@@ -147,8 +158,13 @@ export function ResultSection({
                   </div>
 
                   <div className="signoff-rows">
-                    {entries.map((entry, idx) => (
-                      <div key={idx} className="signoff-row">
+                    {entries.map((entry, idx) => {
+                      const hasRowFilled = hasAnyFilled(entry.name, entry.role);
+                      return (
+                        <div
+                          key={idx}
+                          className={`signoff-row ${hasRowFilled ? '' : 'print-empty'}`}
+                        >
                         <span className="signoff-index">{idx + 1}.</span>
                         <div className="field">
                           <label
@@ -211,7 +227,8 @@ export function ResultSection({
                           <span className="signoff-remove-spacer" />
                         )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               );

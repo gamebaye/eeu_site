@@ -1,3 +1,5 @@
+import { hasAnyFilled } from '../utils/assessment';
+
 export function RemotenessFormSection({
   form,
   remoteScore,
@@ -5,8 +7,13 @@ export function RemotenessFormSection({
   onFieldChange,
   onGetRoadDistance,
 }) {
+  const hasRemoteInput = hasAnyFilled(form.officeKm, form.remoteNote);
+
   return (
-    <section id="remote" className="card">
+    <section
+      id="remote"
+      className={`card ${hasRemoteInput ? '' : 'print-empty'}`}
+    >
       <div className="card-header">
         <div className="card-title-row">
           <span className="card-num">6</span>

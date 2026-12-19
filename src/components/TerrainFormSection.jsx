@@ -1,4 +1,4 @@
-import { TERRAIN_BANDS, parseFinite } from '../utils/assessment';
+import { TERRAIN_BANDS, hasAnyFilled, parseFinite } from '../utils/assessment';
 
 export function TerrainFormSection({
   form,
@@ -20,8 +20,18 @@ export function TerrainFormSection({
         } — score ${terrainScore}: ${TERRAIN_BANDS[terrainScore]}`
       : 'Slope bands: 1 = 0–5%; 2 = greater than 5–15%; 3 = greater than 15–30%; 4 = greater than 30%.';
 
+  const hasTerrainInput = hasAnyFilled(
+    form.distance,
+    form.diff,
+    form.slope,
+    form.terrainNote
+  );
+
   return (
-    <section id="terrain" className="card">
+    <section
+      id="terrain"
+      className={`card ${hasTerrainInput ? '' : 'print-empty'}`}
+    >
       <div className="card-header">
         <div className="card-title-row">
           <span className="card-num">3</span>
