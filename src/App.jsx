@@ -709,7 +709,7 @@ export default function App() {
 
           <footer className="dashboard-footer">
             <p>
-              <b>Prepared by:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
+              <b>Website Developed By:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
             </p>
             <p>
               <b>Email:</b>{' '}

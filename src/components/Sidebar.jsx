@@ -91,7 +91,7 @@ export function Sidebar({ summary, hasSiteCoords }) {
 
       <div className="sidebar-footer">
         <div>
-          <strong>Prepared by:</strong> Eng. Gemechu Bayissa Benti (MBA, BSc)
+          <strong>Website Developed By:</strong> Eng. Gemechu Bayissa Benti (MBA, BSc)
         </div>
         <div style={{ marginTop: '3px' }}>
           Email:{' '}
