@@ -832,15 +832,24 @@ export default function App() {
 
           <footer className="dashboard-footer">
             <p>
-              <b>Website Developed By:</b> Engineer Gemechu Bayissa Benti (MBA, BSc).
+              <b>Website Developed By:</b>
             </p>
             <p>
-              <b>Email:</b>{' '}
+              Engineer Gemechu Bayissa Benti (MBA, BSc) · Email:{' '}
               <a
                 href="mailto:gemeppm@gmail.com"
                 style={{ color: 'var(--eeu-green-dark)' }}
               >
                 gemeppm@gmail.com
+              </a>
+            </p>
+            <p>
+              Abdi Bayisa (Junior Engineer) · Email:{' '}
+              <a
+                href="mailto:abdibaye0902@gmail.com"
+                style={{ color: 'var(--eeu-green-dark)' }}
+              >
+                abdibaye0902@gmail.com
               </a>
             </p>
             <p>
