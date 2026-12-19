@@ -745,6 +745,35 @@ export default function App() {
                 onPrint={() => window.print()}
                 onReset={handleResetForm}
               />
+
+              <section className="card no-print" aria-label="Manual and Procedure">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: '16px', border: 0, padding: 0 }}>
+                      Manual &amp; Procedure Reference
+                    </h2>
+                    <p className="card-subtitle">
+                      Open the official EEU Site Category Study procedure document
+                    </p>
+                  </div>
+                  <a
+                    className="btn secondary"
+                    href="https://drive.google.com/file/d/1twimHtlsXH_DqD5KWNJsHnCkI_TagTJk/view?usp=drivesdk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Read the Manual/Procedure
+                  </a>
+                </div>
+              </section>
             </div>
 
             <LiveSummaryRail
