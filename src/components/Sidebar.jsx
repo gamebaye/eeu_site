@@ -91,18 +91,33 @@ export function Sidebar({ summary, hasSiteCoords }) {
 
       <div className="sidebar-footer">
         <div>
-          <strong>Website Developed By:</strong> Eng. Gemechu Bayissa Benti (MBA, BSc)
+          <strong>Website Developed By:</strong>
         </div>
         <div style={{ marginTop: '3px' }}>
-          Email:{' '}
-          <a
-            href="mailto:gemeppm@gmail.com"
-            style={{ color: 'var(--eeu-green-dark)', textDecoration: 'none' }}
-          >
-            gemeppm@gmail.com
-          </a>
+          Eng. Gemechu Bayissa Benti (MBA, BSc)
+          <div>
+            Email:{' '}
+            <a
+              href="mailto:gemeppm@gmail.com"
+              style={{ color: 'var(--eeu-green-dark)', textDecoration: 'none' }}
+            >
+              gemeppm@gmail.com
+            </a>
+          </div>
         </div>
-        <div style={{ marginTop: '4px' }}>
+        <div style={{ marginTop: '6px' }}>
+          Abdi Bayisa (Junior Engineer)
+          <div>
+            Email:{' '}
+            <a
+              href="mailto:abdibaye0902@gmail.com"
+              style={{ color: 'var(--eeu-green-dark)', textDecoration: 'none' }}
+            >
+              abdibaye0902@gmail.com
+            </a>
+          </div>
+        </div>
+        <div style={{ marginTop: '6px' }}>
           Flat Rate Price Manual, Sec. 13 (pp. 49–53)
         </div>
       </div>
