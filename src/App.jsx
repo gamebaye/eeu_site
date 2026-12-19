@@ -17,14 +17,11 @@ import { ResultSection } from './components/ResultSection';
 import { fetchSession, logoutSession } from './utils/api';
 import {
   INITIAL_STATUS,
-  buildCsvContent,
-  buildPayload,
   calculateThiValue,
   computeAssessmentSummary,
   createInitialFormState,
   haversineMeters,
   parseFinite,
-  triggerDownload,
 } from './utils/assessment';
 
 export default function App() {
@@ -502,24 +499,6 @@ export default function App() {
     setForm((prev) => ({ ...prev, thi: thi.toFixed(2) }));
   }
 
-  function handleDownloadJson() {
-    const payload = buildPayload(form, segmentData);
-    triggerDownload(
-      JSON.stringify(payload, null, 2),
-      'application/json',
-      'EEU_site_category_assessment.json'
-    );
-  }
-
-  function handleDownloadCsv() {
-    const payload = buildPayload(form, segmentData);
-    triggerDownload(
-      buildCsvContent(payload),
-      'text/csv',
-      'EEU_category_score_summary.csv'
-    );
-  }
-
   function handleResetForm() {
     if (window.confirm('Clear all assessment entries?')) {
       const cleared = createInitialFormState();
@@ -692,8 +671,6 @@ export default function App() {
                 onAddSignOffRow={handleAddSignOffRow}
                 onRemoveSignOffRow={handleRemoveSignOffRow}
                 onPrint={() => window.print()}
-                onDownloadJson={handleDownloadJson}
-                onDownloadCsv={handleDownloadCsv}
                 onReset={handleResetForm}
               />
             </div>
@@ -701,8 +678,6 @@ export default function App() {
             <LiveSummaryRail
               summary={summary}
               onPrint={() => window.print()}
-              onDownloadJson={handleDownloadJson}
-              onDownloadCsv={handleDownloadCsv}
               onReset={handleResetForm}
             />
           </div>

@@ -3,8 +3,6 @@ import { SCORE_LABELS, WEIGHTS } from '../utils/assessment';
 export function LiveSummaryRail({
   summary,
   onPrint,
-  onDownloadJson,
-  onDownloadCsv,
   onReset,
 }) {
   const { scores, missing, total, category, categoryFactor } = summary;
@@ -61,20 +59,6 @@ export function LiveSummaryRail({
         <div className="rail-actions">
           <button className="btn green sm" type="button" onClick={onPrint}>
             Print / PDF
-          </button>
-          <button
-            className="btn secondary sm"
-            type="button"
-            onClick={onDownloadJson}
-          >
-            JSON
-          </button>
-          <button
-            className="btn secondary sm"
-            type="button"
-            onClick={onDownloadCsv}
-          >
-            CSV
           </button>
           <button className="btn ghost sm" type="button" onClick={onReset}>
             Clear Form

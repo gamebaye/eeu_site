@@ -21,8 +21,6 @@ export function ResultSection({
   onAddSignOffRow,
   onRemoveSignOffRow,
   onPrint,
-  onDownloadJson,
-  onDownloadCsv,
   onReset,
 }) {
   const { scores, missing, total, category, categoryFactor } = summary;
@@ -225,16 +223,6 @@ export function ResultSection({
       <div className="actions" style={{ marginTop: '16px' }}>
         <button className="btn green" type="button" onClick={onPrint}>
           Print / Save as PDF
-        </button>
-        <button
-          className="btn secondary"
-          type="button"
-          onClick={onDownloadJson}
-        >
-          Download assessment data (JSON)
-        </button>
-        <button className="btn secondary" type="button" onClick={onDownloadCsv}>
-          Download score summary (CSV)
         </button>
         <button className="btn ghost" type="button" onClick={onReset}>
           Clear form
