@@ -92,7 +92,7 @@ export function SiteFormSection({
           />
         </div>
         <div className="field">
-          <label htmlFor="office">EEU Regional Office</label>
+          <label htmlFor="office">EEU Nearby Regional / Coordination Office</label>
           <input
             id="office"
             value={form.office}
@@ -101,7 +101,7 @@ export function SiteFormSection({
           />
         </div>
         <div className="field">
-          <label htmlFor="olat">Regional Office latitude</label>
+          <label htmlFor="olat">Regional / Coordination Office latitude</label>
           <input
             id="olat"
             type="number"
@@ -112,7 +112,7 @@ export function SiteFormSection({
           />
         </div>
         <div className="field">
-          <label htmlFor="olon">Regional Office longitude</label>
+          <label htmlFor="olon">Regional / Coordination Office longitude</label>
           <input
             id="olon"
             type="number"
@@ -144,16 +144,38 @@ export function SiteFormSection({
           </div>
         </div>
         <div className="field">
-          <label htmlFor="load">Center load (kVA)</label>
-          <input
-            id="load"
-            type="number"
-            min="0"
-            step="any"
-            value={form.load}
-            onChange={(e) => onFieldChange('load', e.target.value)}
-            placeholder="Connected / design load"
-          />
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: '8px',
+            }}
+          >
+            <div className="field">
+              <label htmlFor="mvKm">MV Km</label>
+              <input
+                id="mvKm"
+                type="number"
+                min="0"
+                step="any"
+                value={form.mvKm}
+                onChange={(e) => onFieldChange('mvKm', e.target.value)}
+                placeholder="km"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="lvKm">LV Km</label>
+              <input
+                id="lvKm"
+                type="number"
+                min="0"
+                step="any"
+                value={form.lvKm}
+                onChange={(e) => onFieldChange('lvKm', e.target.value)}
+                placeholder="km"
+              />
+            </div>
+          </div>
         </div>
         <div className="field">
           <label htmlFor="urban">
