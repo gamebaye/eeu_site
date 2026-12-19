@@ -89,6 +89,10 @@ export function PendingApprovalPage({
             <b>{user.eeuId}</b>
           </div>
           <div className="scoreline">
+            <span className="muted">Phone Number</span>
+            <b>{user.phoneNumber || '—'}</b>
+          </div>
+          <div className="scoreline">
             <span className="muted">Role</span>
             <b>{user.role}</b>
           </div>

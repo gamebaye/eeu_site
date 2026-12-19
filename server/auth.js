@@ -73,6 +73,7 @@ export function formatPublicUser(row) {
     firstName: row.first_name,
     lastName: row.last_name,
     eeuId: row.eeu_id,
+    phoneNumber: row.phone_number || '',
     role: row.role,
     status: row.status,
     rejectionReason: row.rejection_reason,
@@ -143,7 +144,7 @@ export async function resolveAuthContext(req) {
   }
 
   const userRes = await db.query(
-    `SELECT id, first_name, last_name, eeu_id, role, status, rejection_reason,
+    `SELECT id, first_name, last_name, eeu_id, phone_number, role, status, rejection_reason,
             reviewed_by, reviewed_at, created_at, updated_at
      FROM users
      WHERE id = $1`,

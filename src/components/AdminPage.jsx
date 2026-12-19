@@ -266,8 +266,8 @@ export function AdminPage({
               <div>
                 <h2>User Access Requests</h2>
                 <p className="card-subtitle">
-                  Review submitted First Name, Last Name, EEU ID, and Role
-                  before approving login access
+                  Review submitted First Name, Last Name, EEU ID, Phone Number,
+                  and Role before approving login access
                 </p>
               </div>
             </div>
@@ -303,7 +303,7 @@ export function AdminPage({
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name, EEU ID, or role…"
+                placeholder="Search name, EEU ID, phone, or role…"
                 aria-label="Search submitted users"
               />
             </div>
@@ -330,6 +330,7 @@ export function AdminPage({
                   <tr>
                     <th>Full Name</th>
                     <th>EEU ID</th>
+                    <th>Phone</th>
                     <th>Role</th>
                     <th>Status</th>
                     <th>Submitted</th>
@@ -347,6 +348,18 @@ export function AdminPage({
                       </td>
                       <td>
                         <code className="id-chip">{user.eeuId}</code>
+                      </td>
+                      <td className="small">
+                        {user.phoneNumber ? (
+                          <a
+                            href={`tel:${user.phoneNumber}`}
+                            style={{ color: 'var(--eeu-green-dark)' }}
+                          >
+                            {user.phoneNumber}
+                          </a>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td>{user.role}</td>
                       <td>

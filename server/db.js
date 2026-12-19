@@ -33,6 +33,7 @@ export async function initDb() {
       first_name TEXT NOT NULL,
       last_name TEXT NOT NULL,
       eeu_id TEXT NOT NULL UNIQUE,
+      phone_number TEXT,
       role TEXT NOT NULL,
       pin_hash TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
@@ -42,6 +43,10 @@ export async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
+
+  await db.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_number TEXT;
   `);
 
   await db.query(`

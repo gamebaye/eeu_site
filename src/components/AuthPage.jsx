@@ -15,6 +15,7 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [eeuId, setEeuId] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [role, setRole] = useState('');
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -38,9 +39,23 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
     setError('');
 
     const finalRole = role.trim();
+    const cleanPhone = phoneNumber.trim();
 
-    if (!firstName.trim() || !lastName.trim() || !eeuId.trim() || !finalRole) {
-      setError('Please enter First Name, Last Name, EEU ID, and Role.');
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !eeuId.trim() ||
+      !cleanPhone ||
+      !finalRole
+    ) {
+      setError(
+        'Please enter First Name, Last Name, EEU ID, Phone Number, and Role.'
+      );
+      return;
+    }
+
+    if (cleanPhone.replace(/\D/g, '').length < 7) {
+      setError('Please enter a valid phone number.');
       return;
     }
 
@@ -60,6 +75,7 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         eeuId: eeuId.trim(),
+        phoneNumber: cleanPhone,
         role: finalRole,
         pin,
       });
@@ -202,15 +218,28 @@ export function AuthPage({ onAuthenticated, onNavigateAdmin }) {
                 />
               </div>
               <div className="field">
-                <label htmlFor="reg-role">Role</label>
+                <label htmlFor="reg-phone">Phone Number</label>
                 <input
-                  id="reg-role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  placeholder="Enter your role"
+                  id="reg-phone"
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="e.g. 0911126765"
+                  autoComplete="tel"
                   required
                 />
               </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="reg-role">Role</label>
+              <input
+                id="reg-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="Enter your role"
+                required
+              />
             </div>
 
             <div className="grid">

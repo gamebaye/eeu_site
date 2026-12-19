@@ -91,12 +91,20 @@ app.post(
     const firstName = String(req.body?.firstName || '').trim();
     const lastName = String(req.body?.lastName || '').trim();
     const eeuId = String(req.body?.eeuId || '').trim();
+    const phoneNumber = String(req.body?.phoneNumber || '').trim();
     const role = String(req.body?.role || '').trim();
     const pin = String(req.body?.pin || '');
 
-    if (!firstName || !lastName || !eeuId || !role) {
+    if (!firstName || !lastName || !eeuId || !phoneNumber || !role) {
       return res.status(400).json({
-        error: 'First name, last name, EEU ID, and role are all required.',
+        error:
+          'First name, last name, EEU ID, phone number, and role are all required.',
+      });
+    }
+
+    if (phoneNumber.replace(/\D/g, '').length < 7) {
+      return res.status(400).json({
+        error: 'Please enter a valid phone number.',
       });
     }
 
@@ -119,11 +127,11 @@ app.post(
 
     const pinHash = hashPin(pin);
     const { rows } = await db.query(
-      `INSERT INTO users (first_name, last_name, eeu_id, role, pin_hash, status)
-       VALUES ($1, $2, $3, $4, $5, 'pending')
-       RETURNING id, first_name, last_name, eeu_id, role, status, rejection_reason,
+      `INSERT INTO users (first_name, last_name, eeu_id, phone_number, role, pin_hash, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'pending')
+       RETURNING id, first_name, last_name, eeu_id, phone_number, role, status, rejection_reason,
                  reviewed_by, reviewed_at, created_at, updated_at`,
-      [firstName, lastName, eeuId, role, pinHash]
+      [firstName, lastName, eeuId, phoneNumber, role, pinHash]
     );
 
     const user = formatPublicUser(rows[0]);
@@ -170,7 +178,7 @@ app.post(
 
     const db = getPool();
     const { rows } = await db.query(
-      `SELECT id, first_name, last_name, eeu_id, role, pin_hash, status,
+      `SELECT id, first_name, last_name, eeu_id, phone_number, role, pin_hash, status,
               rejection_reason, reviewed_by, reviewed_at, created_at, updated_at
        FROM users
        WHERE LOWER(eeu_id) = LOWER($1)`,
@@ -293,13 +301,13 @@ app.get(
       params.push(`%${search}%`);
       const p = `$${params.length}`;
       conditions.push(
-        `(first_name ILIKE ${p} OR last_name ILIKE ${p} OR eeu_id ILIKE ${p} OR role ILIKE ${p})`
+        `(first_name ILIKE ${p} OR last_name ILIKE ${p} OR eeu_id ILIKE ${p} OR phone_number ILIKE ${p} OR role ILIKE ${p})`
       );
     }
 
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const usersRes = await db.query(
-      `SELECT id, first_name, last_name, eeu_id, role, status, rejection_reason,
+      `SELECT id, first_name, last_name, eeu_id, phone_number, role, status, rejection_reason,
               reviewed_by, reviewed_at, created_at, updated_at
        FROM users
        ${whereClause}
@@ -334,7 +342,7 @@ app.post(
            reviewed_at = NOW(),
            updated_at = NOW()
        WHERE id = $1
-       RETURNING id, first_name, last_name, eeu_id, role, status, rejection_reason,
+       RETURNING id, first_name, last_name, eeu_id, phone_number, role, status, rejection_reason,
                  reviewed_by, reviewed_at, created_at, updated_at`,
       [userId, req.admin.email]
     );
@@ -366,7 +374,7 @@ app.post(
            reviewed_at = NOW(),
            updated_at = NOW()
        WHERE id = $1
-       RETURNING id, first_name, last_name, eeu_id, role, status, rejection_reason,
+       RETURNING id, first_name, last_name, eeu_id, phone_number, role, status, rejection_reason,
                  reviewed_by, reviewed_at, created_at, updated_at`,
       [userId, reason, req.admin.email]
     );

@@ -74,6 +74,7 @@ export async function sendApprovalRequestEmail(user, adminUrl) {
     '',
     `Name: ${fullName}`,
     `EEU ID: ${user.eeuId}`,
+    `Phone: ${user.phoneNumber || '—'}`,
     `Role: ${user.role}`,
     `Submitted: ${new Date(user.createdAt).toLocaleString()}`,
     ...(adminUrl ? ['', `Review & approve here: ${adminUrl}`] : []),
@@ -86,6 +87,7 @@ export async function sendApprovalRequestEmail(user, adminUrl) {
       <table style="border-collapse:collapse;font-size:14px">
         <tr><td style="padding:4px 12px 4px 0;color:#586c5c"><b>Name</b></td><td style="padding:4px 0">${escapeHtml(fullName)}</td></tr>
         <tr><td style="padding:4px 12px 4px 0;color:#586c5c"><b>EEU ID</b></td><td style="padding:4px 0">${escapeHtml(user.eeuId)}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:#586c5c"><b>Phone</b></td><td style="padding:4px 0">${escapeHtml(user.phoneNumber || '—')}</td></tr>
         <tr><td style="padding:4px 12px 4px 0;color:#586c5c"><b>Role</b></td><td style="padding:4px 0">${escapeHtml(user.role)}</td></tr>
       </table>
       ${
