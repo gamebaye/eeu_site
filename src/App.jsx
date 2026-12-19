@@ -14,7 +14,7 @@ import { ClimateFormSection } from './components/ClimateFormSection';
 import { LaborFormSection } from './components/LaborFormSection';
 import { RemotenessFormSection } from './components/RemotenessFormSection';
 import { ResultSection } from './components/ResultSection';
-import { fetchSession, logoutSession } from './utils/api';
+import { fetchSession, logoutSession, submitAssessment } from './utils/api';
 import {
   INITIAL_STATUS,
   calculateThiValue,
@@ -44,6 +44,9 @@ export default function App() {
   const [elevStatus, setElevStatus] = useState(INITIAL_STATUS.elev);
   const [weatherStatus, setWeatherStatus] = useState(INITIAL_STATUS.weather);
   const [routeStatus, setRouteStatus] = useState(INITIAL_STATUS.route);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState({ success: '', error: '' });
+  const [loadedContext, setLoadedContext] = useState(null);
 
   const distanceAutoRef = useRef(true);
   const lastWeatherKeyRef = useRef('');
@@ -102,6 +105,7 @@ export default function App() {
     parseFinite(form.clat) !== null && parseFinite(form.clon) !== null;
 
   function handleFieldChange(field, value) {
+    setSubmitStatus({ success: '', error: '' });
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
@@ -499,6 +503,49 @@ export default function App() {
     setForm((prev) => ({ ...prev, thi: thi.toFixed(2) }));
   }
 
+  async function handleSubmitAssessment() {
+    setSubmitting(true);
+    setSubmitStatus({ success: '', error: '' });
+    try {
+      const res = await submitAssessment({
+        formData: form,
+        segmentsData: segmentData,
+        scoresData: summary.scores,
+        totalScore: summary.total,
+        category: summary.category,
+        categoryFactor: summary.categoryFactor,
+      });
+      const saved = res.assessment;
+      setSubmitStatus({
+        success: `Submitted and saved (#${saved.id})${saved.project ? ` for "${saved.project}"` : ''}. Available in Admin Portal.`,
+        error: '',
+      });
+    } catch (err) {
+      setSubmitStatus({ success: '', error: err.message });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleOpenSubmittedAssessment(assessment) {
+    const defaults = createInitialFormState();
+    setForm({
+      ...defaults,
+      ...(assessment.formData || {}),
+      signOff: assessment.formData?.signOff || defaults.signOff,
+    });
+    setSegmentData(
+      Array.isArray(assessment.segmentsData) ? assessment.segmentsData : []
+    );
+    setSubmitStatus({ success: '', error: '' });
+    setLoadedContext({
+      id: assessment.id,
+      user: assessment.user,
+      createdAt: assessment.createdAt,
+    });
+    navigateTo('/');
+  }
+
   function handleResetForm() {
     if (window.confirm('Clear all assessment entries?')) {
       const cleared = createInitialFormState();
@@ -509,6 +556,8 @@ export default function App() {
       setElevStatus(INITIAL_STATUS.elev);
       setWeatherStatus(INITIAL_STATUS.weather);
       setRouteStatus(INITIAL_STATUS.route);
+      setSubmitStatus({ success: '', error: '' });
+      setLoadedContext(null);
       distanceAutoRef.current = true;
       lastWeatherKeyRef.current = '';
       lastLineKeyRef.current = '';
@@ -557,6 +606,7 @@ export default function App() {
         onAuthenticated={setAuth}
         onLogout={handleLogout}
         onNavigateHome={() => navigateTo('/')}
+        onOpenAssessment={handleOpenSubmittedAssessment}
       />
     );
   }
@@ -611,6 +661,25 @@ export default function App() {
 
           <div className="workspace-grid">
             <div className="workspace-main">
+              {loadedContext && (
+                <div className="notice" style={{ borderLeftColor: 'var(--eeu-green-dark)', background: 'var(--eeu-green-soft)', borderColor: 'var(--eeu-green)', color: '#1b3e20' }}>
+                  <b>Viewing submitted assessment #{loadedContext.id}</b>
+                  {loadedContext.user && (
+                    <>
+                      {' '}
+                      by{' '}
+                      <b>
+                        {loadedContext.user.firstName}{' '}
+                        {loadedContext.user.lastName}
+                      </b>{' '}
+                      (EEU ID: {loadedContext.user.eeuId}, Role:{' '}
+                      {loadedContext.user.role})
+                    </>
+                  )}{' '}
+                  · Submitted {new Date(loadedContext.createdAt).toLocaleString()}
+                </div>
+              )}
+
               <div className="notice">
                 <b>Method note:</b> This tool applies the weights, scoring bands
                 and category thresholds as per approved procedure. It is an
@@ -670,6 +739,9 @@ export default function App() {
                 onSignOffChange={handleSignOffChange}
                 onAddSignOffRow={handleAddSignOffRow}
                 onRemoveSignOffRow={handleRemoveSignOffRow}
+                onSubmitAssessment={handleSubmitAssessment}
+                submitting={submitting}
+                submitStatus={submitStatus}
                 onPrint={() => window.print()}
                 onReset={handleResetForm}
               />
@@ -677,6 +749,9 @@ export default function App() {
 
             <LiveSummaryRail
               summary={summary}
+              onSubmitAssessment={handleSubmitAssessment}
+              submitting={submitting}
+              submitStatus={submitStatus}
               onPrint={() => window.print()}
               onReset={handleResetForm}
             />

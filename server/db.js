@@ -67,4 +67,35 @@ export async function initDb() {
   await db.query(`
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at);
   `);
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS assessments (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      submitted_by_admin_email TEXT,
+      project TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT '',
+      zone TEXT NOT NULL DEFAULT '',
+      woreda TEXT NOT NULL DEFAULT '',
+      town TEXT NOT NULL DEFAULT '',
+      office TEXT NOT NULL DEFAULT '',
+      assessment_date TEXT NOT NULL DEFAULT '',
+      total_score DOUBLE PRECISION,
+      category TEXT,
+      category_factor DOUBLE PRECISION,
+      form_data JSONB NOT NULL,
+      segments_data JSONB NOT NULL DEFAULT '[]'::jsonb,
+      scores_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_assessments_user_id ON assessments (user_id);
+  `);
+
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_assessments_created_at ON assessments (created_at DESC);
+  `);
 }

@@ -1206,6 +1206,13 @@ th {
   background: var(--bg);
 }
 
+.admin-view-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
 .admin-toolbar {
   display: flex;
   align-items: center;

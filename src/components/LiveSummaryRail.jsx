@@ -2,6 +2,9 @@ import { SCORE_LABELS, WEIGHTS } from '../utils/assessment';
 
 export function LiveSummaryRail({
   summary,
+  onSubmitAssessment,
+  submitting,
+  submitStatus,
   onPrint,
   onReset,
 }) {
@@ -56,7 +59,27 @@ export function LiveSummaryRail({
           </div>
         </div>
 
+        {submitStatus?.success && (
+          <p className="small" style={{ color: 'var(--eeu-green-dark)', marginTop: '10px', marginBottom: 0, fontWeight: 650 }}>
+            {submitStatus.success}
+          </p>
+        )}
+        {submitStatus?.error && (
+          <p className="small" style={{ color: 'var(--danger)', marginTop: '10px', marginBottom: 0 }}>
+            {submitStatus.error}
+          </p>
+        )}
+
         <div className="rail-actions">
+          <button
+            className="btn sm"
+            type="button"
+            style={{ gridColumn: '1 / -1' }}
+            onClick={onSubmitAssessment}
+            disabled={submitting}
+          >
+            {submitting ? 'Submitting…' : 'Submit Assessment'}
+          </button>
           <button className="btn green sm" type="button" onClick={onPrint}>
             Print / PDF
           </button>

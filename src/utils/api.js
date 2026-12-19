@@ -48,6 +48,17 @@ export function logoutSession() {
   return apiFetch('/api/auth/logout', { method: 'POST' });
 }
 
+export function submitAssessment(payload) {
+  return apiFetch('/api/assessments', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchMyAssessments() {
+  return apiFetch('/api/assessments/mine');
+}
+
 export function fetchAdminUsers({ status = 'all', q = '' } = {}) {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
@@ -68,4 +79,19 @@ export function rejectUser(id, reason) {
 
 export function deleteUser(id) {
   return apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+}
+
+export function fetchAdminAssessments({ userId = null, q = '' } = {}) {
+  const params = new URLSearchParams();
+  if (userId) params.set('userId', String(userId));
+  if (q) params.set('q', q);
+  return apiFetch(`/api/admin/assessments?${params.toString()}`);
+}
+
+export function fetchUserAssessments(userId) {
+  return apiFetch(`/api/admin/users/${userId}/assessments`);
+}
+
+export function deleteAdminAssessment(id) {
+  return apiFetch(`/api/admin/assessments/${id}`, { method: 'DELETE' });
 }

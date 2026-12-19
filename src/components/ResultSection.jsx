@@ -20,6 +20,9 @@ export function ResultSection({
   onSignOffChange,
   onAddSignOffRow,
   onRemoveSignOffRow,
+  onSubmitAssessment,
+  submitting,
+  submitStatus,
   onPrint,
   onReset,
 }) {
@@ -130,14 +133,8 @@ export function ResultSection({
           <div className="signoff-groups">
             {SIGN_OFF_GROUPS.map((group) => {
               const entries = signOff?.[group.key] || [];
-              const hasGroupFilled = entries.some((entry) =>
-                hasAnyFilled(entry.name, entry.role)
-              );
               return (
-                <div
-                  key={group.key}
-                  className={`subpanel signoff-card ${hasGroupFilled ? '' : 'print-empty'}`}
-                >
+                <div key={group.key} className="subpanel signoff-card">
                   <div className="signoff-card-header">
                     <h4 className="signoff-title">{group.title}</h4>
                     <button
@@ -158,13 +155,8 @@ export function ResultSection({
                   </div>
 
                   <div className="signoff-rows">
-                    {entries.map((entry, idx) => {
-                      const hasRowFilled = hasAnyFilled(entry.name, entry.role);
-                      return (
-                        <div
-                          key={idx}
-                          className={`signoff-row ${hasRowFilled ? '' : 'print-empty'}`}
-                        >
+                    {entries.map((entry, idx) => (
+                      <div key={idx} className="signoff-row">
                         <span className="signoff-index">{idx + 1}.</span>
                         <div className="field">
                           <label
@@ -227,8 +219,7 @@ export function ResultSection({
                           <span className="signoff-remove-spacer" />
                         )}
                       </div>
-                      );
-                    })}
+                    ))}
                   </div>
                 </div>
               );
@@ -237,7 +228,27 @@ export function ResultSection({
         </div>
       </div>
 
+      {submitStatus?.error && (
+        <div className="error" role="alert" style={{ marginTop: '14px' }}>
+          {submitStatus.error}
+        </div>
+      )}
+
+      {submitStatus?.success && (
+        <div className="notice" role="status" style={{ marginTop: '14px', borderLeftColor: 'var(--eeu-green-dark)', background: 'var(--eeu-green-soft)', borderColor: 'var(--eeu-green)', color: 'var(--eeu-green-dark)' }}>
+          {submitStatus.success}
+        </div>
+      )}
+
       <div className="actions" style={{ marginTop: '16px' }}>
+        <button
+          className="btn"
+          type="button"
+          onClick={onSubmitAssessment}
+          disabled={submitting}
+        >
+          {submitting ? 'Submitting…' : 'Submit Assessment'}
+        </button>
         <button className="btn green" type="button" onClick={onPrint}>
           Print / Save as PDF
         </button>

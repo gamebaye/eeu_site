@@ -75,7 +75,7 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <div className={`grid three ${hasIdentity ? '' : 'print-empty'}`}>
+      <div className="grid three">
         <div className="field">
           <label htmlFor="project">Project / work segment</label>
           <input
@@ -227,7 +227,7 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <div className={`subpanel ${hasCenterGps ? '' : 'print-empty'}`}>
+      <div className="subpanel">
         <h3>Center of site GPS position</h3>
         <div className="grid">
           <div className="field">
@@ -302,7 +302,7 @@ export function SiteFormSection({
         </div>
       </div>
 
-      <div className={`subpanel ${hasLineGps ? '' : 'print-empty'}`}>
+      <div className="subpanel">
         <h3>MV line reference positions &amp; elevations</h3>
         <div className="grid">
           <div className="field">
