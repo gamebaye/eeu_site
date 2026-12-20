@@ -5,3 +5,5 @@ dist-ssr
 .DS_Store
 !.env.example
 config.bat
+.env
+
