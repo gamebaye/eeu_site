@@ -102,6 +102,12 @@ export function calculateThiValue(temp, rh) {
   return temp - (0.55 - 0.0055 * rh) * (temp - 14.5);
 }
 
+export function computeMvKmFromDistance(distanceMeters) {
+  const d = parseFinite(distanceMeters);
+  if (d === null || d < 0) return '';
+  return ((d * 1.3) / 1000).toFixed(2);
+}
+
 export function computeScores(form) {
   const road = Number(form.roadScore);
   const labor = Number(form.laborScore);

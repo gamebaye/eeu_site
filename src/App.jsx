@@ -19,6 +19,7 @@ import {
   INITIAL_STATUS,
   calculateThiValue,
   computeAssessmentSummary,
+  computeMvKmFromDistance,
   createInitialFormState,
   haversineMeters,
   parseFinite,
@@ -250,11 +251,17 @@ export default function App() {
         if (shouldAutoDist) {
           distanceAutoRef.current = true;
         }
+        const nextDistance = shouldAutoDist ? dist.toFixed(1) : prev.distance;
+        const nextMvKm =
+          shouldAutoDist || String(prev.mvKm ?? '').trim() === ''
+            ? computeMvKmFromDistance(nextDistance)
+            : prev.mvKm;
         return {
           ...prev,
           telev: String(elevs[0]),
           delev: String(elevs[elevs.length - 1]),
-          distance: shouldAutoDist ? dist.toFixed(1) : prev.distance,
+          distance: nextDistance,
+          mvKm: nextMvKm,
           diff: avgDelta.toFixed(2),
           slope: avgSlope.toFixed(2),
         };
@@ -272,7 +279,8 @@ export default function App() {
   function autoTopography(
     fetchElevation = false,
     currentForm = form,
-    currentSegments = segmentData
+    currentSegments = segmentData,
+    syncMvKm = false
   ) {
     const dist = calcGpsStraightLine(currentForm);
     const nextForm = { ...currentForm };
@@ -283,6 +291,9 @@ export default function App() {
     ) {
       nextForm.distance = dist.toFixed(1);
       distanceAutoRef.current = true;
+      nextForm.mvKm = computeMvKmFromDistance(nextForm.distance);
+    } else if (syncMvKm) {
+      nextForm.mvKm = computeMvKmFromDistance(nextForm.distance);
     }
 
     const e1 = parseFinite(nextForm.telev);
@@ -473,8 +484,12 @@ export default function App() {
   function handleDistanceChange(value) {
     distanceAutoRef.current = false;
     setSegmentData([]);
-    const nextForm = { ...form, distance: value };
-    autoTopography(false, nextForm, []);
+    const nextForm = {
+      ...form,
+      distance: value,
+      mvKm: computeMvKmFromDistance(value),
+    };
+    autoTopography(false, nextForm, [], true);
   }
 
   function handleElevationChange(field, value) {
