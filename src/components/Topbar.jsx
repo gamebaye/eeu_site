@@ -17,7 +17,7 @@ export function Topbar({
         : '';
 
   return (
-    <>
+    <div className="topbar-sticky-wrap">
       <header className="topbar">
         <div className="topbar-left">
           <div className="topbar-mobile-brand">
@@ -67,6 +67,6 @@ export function Topbar({
         <a href="#remote">6. Remoteness</a>
         <a href="#result">Final Result</a>
       </nav>
-    </>
+    </div>
   );
 }
