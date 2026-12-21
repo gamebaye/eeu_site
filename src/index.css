@@ -639,7 +639,10 @@ textarea {
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1340,14 +1343,36 @@ th {
   .topbar {
     padding: 10px 14px;
     flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar-left {
+    flex: 1 1 100%;
+  }
+  .topbar-actions {
+    width: 100%;
   }
   .dashboard-content {
-    padding: 14px 14px 32px;
+    padding: 14px 12px 32px;
+  }
+  .card-header {
+    flex-wrap: wrap;
   }
   .kpi-strip,
   .grid,
   .grid.three {
     grid-template-columns: 1fr;
+  }
+  .map-search-form,
+  .admin-search {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .map-canvas {
+    height: 290px;
+  }
+  .actions .btn {
+    max-width: 100%;
   }
   .signoff-col-headers {
     display: none;
